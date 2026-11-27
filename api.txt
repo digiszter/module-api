@@ -1,0 +1,939 @@
+final readonly class SchoolOs\ModuleApi\Auth\AccessEntry
+  $accountId: int
+  $kind: string
+  $label: string
+  $items: array
+  $url: string
+  __construct(int $accountId, string $kind, string $label, array $items, string $url)
+interface SchoolOs\ModuleApi\Auth\AccessSource
+  access(array $accountOf): array
+interface SchoolOs\ModuleApi\Auth\Actor
+  isLoggedIn(): bool
+  id(): ?int
+  name(): string
+  teacherId(): ?string
+  can(string $right): bool
+final readonly class SchoolOs\ModuleApi\Auth\Role
+  $key: string
+  $rule: string
+  $teachersOnly: bool
+  __construct(string $key, string $rule, bool $teachersOnly = false)
+interface SchoolOs\ModuleApi\Auth\RoleRule
+  holds(SchoolOs\ModuleApi\Auth\Actor $actor): bool
+final readonly class SchoolOs\ModuleApi\Calendar\CalendarEntry
+  $key: string
+  $title: string
+  $start: string
+  $end: string
+  $place: string
+  $description: string
+  $highlighted: bool
+  $free: bool
+  __construct(string $key, string $title, string $start, string $end, string $place = '', string $description = '', bool $highlighted = false, bool $free = false)
+interface SchoolOs\ModuleApi\Calendar\CalendarInvalidation
+  changed(array $days): void
+interface SchoolOs\ModuleApi\Calendar\CalendarSource
+  name(): string
+  entries(string $teacherId, DateTimeImmutable $day): array
+final readonly class SchoolOs\ModuleApi\Calendar\Recurrence
+  const WEEKS = array (
+  '' => 'Minden hét',
+  'A' => 'A hét',
+  'B' => 'B hét',
+)
+  $frequency: string
+  $weekdays: array
+  $monthWeek: ?int
+  $breaks: bool
+  $week: string
+  $description: string
+  __construct(string $frequency, array $weekdays, ?int $monthWeek, bool $breaks, string $week, string $description)
+  isWeekBound(): bool
+  static cleanWeek(mixed $week): string
+  toArray(): array
+final readonly class SchoolOs\ModuleApi\Calendar\Schedule
+  const WEEKLY = 'hetente'
+  const MONTHLY = 'havonta'
+  const BIMONTHLY = 'kethavonta'
+  $frequency: string
+  $weekdays: int
+  $week: string
+  $day: string
+  $periodStart: string
+  $periodEnd: string
+  $start: string
+  __construct(string $frequency, int $weekdays = 0, string $week = '', string $day = '', string $periodStart = '', string $periodEnd = '', string $start = '')
+interface SchoolOs\ModuleApi\Calendar\SchoolCalendar
+  isSchoolDay(DateTimeImmutable $day): bool
+  recurrence(SchoolOs\ModuleApi\Calendar\Schedule $schedule): ?SchoolOs\ModuleApi\Calendar\Recurrence
+  monthly(DateTimeImmutable $first): SchoolOs\ModuleApi\Calendar\Recurrence
+  matches(SchoolOs\ModuleApi\Calendar\Schedule $schedule, DateTimeImmutable $day): bool
+  next(SchoolOs\ModuleApi\Calendar\Schedule $schedule, DateTimeImmutable $now): ?DateTimeImmutable
+final readonly class SchoolOs\ModuleApi\Data\AccountData
+  $handler: ?string
+  $kept: array
+  __construct(?string $handler = NULL, array $kept = array ())
+interface SchoolOs\ModuleApi\Data\AccountDataHandler
+  tables(): array
+  forget(int $accountId): void
+interface SchoolOs\ModuleApi\Data\Database
+  table(string $name): string
+  fetchAll(string $sql, array $params = array ()): array
+  fetchOne(string $sql, array $params = array ()): ?array
+  execute(string $sql, array $params = array ()): int
+  lastInsertId(): int
+  transaction(callable $work): mixed
+  backup(string $label, array $tables = array ()): string
+  purgeBackups(string $label, int $days): int
+final readonly class SchoolOs\ModuleApi\Data\ParentDeleteBlocker
+  $table: string
+  $reason: string
+  $matter: string
+  __construct(string $table, string $reason, string $matter)
+final readonly class SchoolOs\ModuleApi\Data\Reference
+  $table: string
+  $column: string
+  __construct(string $table, string $column)
+interface SchoolOs\ModuleApi\Data\Seats
+  take(string $table, array $key, string $free = 'szabad', string $capacity = 'keret'): bool
+  give(string $table, array $key, int $count = 1, string $free = 'szabad', string $capacity = 'keret'): int
+  withStudentLock(string $scope, string $studentId, callable $work, int $timeout = 10, string $message = 'A foglalási zár nem szerezhető meg.'): mixed
+final readonly class SchoolOs\ModuleApi\Data\StudentData
+  $table: string
+  $column: string
+  $label: string
+  $seats: ?SchoolOs\ModuleApi\Data\StudentSeats
+  __construct(string $table, string $column, string $label, ?SchoolOs\ModuleApi\Data\StudentSeats $seats = NULL)
+final readonly class SchoolOs\ModuleApi\Data\StudentSeats
+  $table: string
+  $key: string
+  $free: string
+  $capacity: string
+  __construct(string $table, string $key, string $free = 'szabad', string $capacity = 'keret')
+interface SchoolOs\ModuleApi\Data\YearEndStep
+  tables(): array
+  preview(): string
+  apply(string $fromYear, string $toYear): void
+final readonly class SchoolOs\ModuleApi\Directory\Guardian
+  $id: int
+  $name: string
+  $email: string
+  __construct(int $id, string $name, string $email = '')
+interface SchoolOs\ModuleApi\Directory\NameMatcher
+  find(string $name, array $people): array
+  suggest(string $name, array $people, int $max = 3): array
+interface SchoolOs\ModuleApi\Directory\ParentDirectory
+  find(int $id): ?SchoolOs\ModuleApi\Directory\Guardian
+  byIds(array $ids): array
+  withChildInGrades(string $email, array $grades = array ()): ?SchoolOs\ModuleApi\Directory\Guardian
+  ofStudents(array $studentIds): array
+  childrenOf(array $parentIds): array
+interface SchoolOs\ModuleApi\Directory\StaffDirectory
+  names(array $ids): array
+  active(): array
+  reachable(array $ids): array
+final readonly class SchoolOs\ModuleApi\Directory\StaffMember
+  $id: int
+  $name: string
+  $email: string
+  $salutation: string
+  __construct(int $id, string $name, string $email = '', string $salutation = '')
+final readonly class SchoolOs\ModuleApi\Directory\Student
+  $id: string
+  $name: string
+  $givenNames: string
+  $classCode: string
+  $classLabel: string
+  $grade: int
+  $email: string
+  __construct(string $id, string $name, string $givenNames = '', string $classCode = '', string $classLabel = '', int $grade = 0, string $email = '')
+  hasClass(): bool
+interface SchoolOs\ModuleApi\Directory\StudentDirectory
+  schoolYear(): string
+  inGrades(array $grades = array ()): array
+  everyone(): array
+  byIds(array $ids): array
+  find(string $id): ?SchoolOs\ModuleApi\Directory\Student
+  classes(array $grades = array ()): array
+  homeroomClasses(string $teacherId): array
+  classLabel(string $classCode): string
+  classOfSearch(string $text): ?string
+  greetingName(string $givenNames): string
+final readonly class SchoolOs\ModuleApi\Directory\Teacher
+  $id: string
+  $name: string
+  $accountId: ?int
+  $email: string
+  __construct(string $id, string $name, ?int $accountId = NULL, string $email = '')
+interface SchoolOs\ModuleApi\Directory\TeacherDirectory
+  selectable(array $keep = array ()): array
+  byIds(array $ids): array
+  find(string $id): ?SchoolOs\ModuleApi\Directory\Teacher
+  teachersOfSubject(string $subject): array
+interface SchoolOs\ModuleApi\Documents\Pdf
+  fromHtml(string $html, bool $landscape = false): string
+interface SchoolOs\ModuleApi\Files\FileStore
+  directory(): string
+final readonly class SchoolOs\ModuleApi\Files\UploadedFile
+  $name: string
+  $path: string
+  $size: int
+  $extension: string
+  __construct(string $name, string $path, int $size, string $extension)
+interface SchoolOs\ModuleApi\Files\Uploads
+  files(string $field, string $what, int $maxBytes, array $extensions = array (), int $maxCount = 10): array
+  tooLarge(): bool
+final readonly class SchoolOs\ModuleApi\Http\Confirmation
+  $title: string
+  $text: string
+  $actionUrl: string
+  $target: string
+  $swap: string
+  $include: ?string
+  $confirmLabel: string
+  $icon: string
+  $blockedReason: ?string
+  $vals: array
+  $method: string
+  $danger: bool
+  __construct(string $title, string $text, string $actionUrl, string $target, string $swap = 'innerHTML', ?string $include = NULL, string $confirmLabel = 'Igen, törlöm', string $icon = 'trash3', ?string $blockedReason = NULL, array $vals = array (), string $method = 'post', bool $danger = true)
+final class SchoolOs\ModuleApi\Http\EarlyResponse : RuntimeException, Stringable, Throwable
+  $response: Psr\Http\Message\ResponseInterface
+  __construct(Psr\Http\Message\ResponseInterface $response)
+interface SchoolOs\ModuleApi\Http\Flash
+  put(string $key, string $message): void
+  pull(string $key): string
+interface SchoolOs\ModuleApi\Http\Page
+  const HTMX = 'host:htmx'
+  const SPREADSHEET_DOWNLOAD = 'host:spreadsheet-download'
+  const SPREADSHEET_UPLOAD = 'host:spreadsheet-upload'
+  render(string $title, string $template, array $data = array (), array $styles = array (), array $scripts = array ()): Psr\Http\Message\ResponseInterface
+  renderBody(string $template, array $data = array (), array $styles = array (), array $scripts = array ()): Psr\Http\Message\ResponseInterface
+  forbidden(): Psr\Http\Message\ResponseInterface
+  notFound(): Psr\Http\Message\ResponseInterface
+final readonly class SchoolOs\ModuleApi\Http\RequestInput
+  __construct(array $fields)
+  static of(Psr\Http\Message\ServerRequestInterface $request): self
+  has(string $key): bool
+  text(string $key, string $default = ''): string
+  int(string $key, int $default = 0): int
+  array(string $key): array
+interface SchoolOs\ModuleApi\Http\Responses
+  const LIST_CHANGED = 'dg:list-changed'
+  fragment(string $template, array $data = array (), int $status = 200): Psr\Http\Message\ResponseInterface
+  toast(Psr\Http\Message\ResponseInterface $response, string $type, string $text): Psr\Http\Message\ResponseInterface
+  event(Psr\Http\Message\ResponseInterface $response, string $event): Psr\Http\Message\ResponseInterface
+  redirect(string $path): Psr\Http\Message\ResponseInterface
+  confirm(SchoolOs\ModuleApi\Http\Confirmation $confirmation): Psr\Http\Message\ResponseInterface
+  json(array $data, int $status = 200): Psr\Http\Message\ResponseInterface
+  spreadsheet(string $fileName, array $sheets): Psr\Http\Message\ResponseInterface
+  pdf(string $pdf, string $fileName): Psr\Http\Message\ResponseInterface
+  forbidden(string $message = 'Nincs jogosultság a művelethez.', string $rule = ''): Psr\Http\Message\ResponseInterface
+  notFound(string $message = 'Nincs ilyen elem.'): Psr\Http\Message\ResponseInterface
+  invalid(string $message): Psr\Http\Message\ResponseInterface
+  uncounted(Psr\Http\Message\ResponseInterface $response): Psr\Http\Message\ResponseInterface
+final readonly class SchoolOs\ModuleApi\Http\Route
+  const ACTION = '_route_action'
+  $method: string
+  $path: string
+  $handler: string
+  $screen: ?string
+  $rights: array
+  $action: string
+  static get(string $path, string $handler): self
+  static post(string $path, string $handler): self
+  static put(string $path, string $handler): self
+  static delete(string $path, string $handler): self
+  screen(string $screen): self
+  requires(string $right): self
+  action(string $action): self
+  neededRights(): array
+final class SchoolOs\ModuleApi\InvalidInput : DomainException, Throwable, Stringable
+final class SchoolOs\ModuleApi\InvalidRegistration : InvalidArgumentException, Throwable, Stringable
+final readonly class SchoolOs\ModuleApi\Job\Job
+  $name: string
+  $cron: string
+  $description: string
+  $handler: string
+  $dataLifecycle: bool
+  $before: string
+  __construct(string $name, string $cron, string $description, string $handler, bool $dataLifecycle = false, string $before = '')
+interface SchoolOs\ModuleApi\Job\JobHandler
+  run(DateTimeImmutable $now): ?string
+final readonly class SchoolOs\ModuleApi\Kiosk\CodeCheck
+  $ok: bool
+  $subject: string
+  $message: string
+  $status: int
+  __construct(bool $ok, string $subject = '', string $message = '', int $status = 200)
+interface SchoolOs\ModuleApi\Kiosk\CodeLogin
+  request(string $email, Closure $subjectOf): SchoolOs\ModuleApi\Kiosk\CodeRequest
+  verify(string $code): SchoolOs\ModuleApi\Kiosk\CodeCheck
+  subject(): ?string
+  logout(): void
+final readonly class SchoolOs\ModuleApi\Kiosk\CodeRequest
+  const BLOCKED = 'blocked'
+  const WAIT = 'wait'
+  const SENT_NONE = 'none'
+  const CODE = 'code'
+  $outcome: string
+  $code: string
+  $subject: string
+  $wait: int
+  $message: string
+  __construct(string $outcome, string $code = '', string $subject = '', int $wait = 0, string $message = '')
+final readonly class SchoolOs\ModuleApi\Kiosk\Kiosk
+  const API = '/api/'
+  $routes: array
+  $app: string
+  $title: string
+  $usage: string
+  $session: string
+  $host: string
+  $mailSender: string
+  $userNoun: string
+  $actions: array
+  $users: ?string
+  $usersGroup: string
+  $usersNote: string
+  $before: string
+  $logBefore: string
+  $parents: bool
+  $grades: array
+  $anonymous: bool
+  $countNote: string
+  $possibleUsers: ?string
+  __construct(string $app, string $title, array $routes, string $usage, string $session, string $host = '', string $mailSender = '', string $userNoun = '', array $actions = array (), ?string $users = NULL, string $usersGroup = '', string $usersNote = '', string $before = '', string $logBefore = '', bool $parents = false, array $grades = array (), bool $anonymous = false, string $countNote = '', ?string $possibleUsers = NULL)
+interface SchoolOs\ModuleApi\Kiosk\KioskActivity
+  const OPEN = 'megnyitas'
+  const LOGIN = 'belepes'
+  const CODE = 'kodkeres'
+  const ACTION = 'muvelet'
+  const ERROR = 'hiba'
+  record(string $page, string $event, bool $success = true, string $message = '', ?string $subject = NULL): void
+interface SchoolOs\ModuleApi\Kiosk\KioskSession
+  get(string $key): mixed
+  set(string $key, mixed $value): void
+  renew(): void
+  csrfToken(): string
+  validCsrf(string $token): bool
+  clientAddress(): string
+final readonly class SchoolOs\ModuleApi\Kiosk\KioskUser
+  $id: string
+  $name: string
+  $detail: string
+  __construct(string $id, string $name, string $detail = '')
+interface SchoolOs\ModuleApi\Kiosk\KioskUserIds
+  ids(): array
+interface SchoolOs\ModuleApi\Kiosk\KioskUsers
+  users(): array
+interface SchoolOs\ModuleApi\Kiosk\LoginBrake
+  blocked(string $subject): bool
+  failed(string $subject, string $reason): void
+interface SchoolOs\ModuleApi\Log\AuditLog : Psr\Log\LoggerInterface
+final readonly class SchoolOs\ModuleApi\Manifest
+  $tables: array
+  $code: string
+  $name: string
+  __construct(string $name, array $tables = array (), ?string $code = NULL)
+final readonly class SchoolOs\ModuleApi\Menu\MainModule
+  const ICON = '/^[a-z][a-z0-9_]{1,39}-[a-z0-9]+(-[a-z0-9]+)*$/'
+  $screens: array
+  $name: string
+  $icon: string
+  $rights: array
+  $home: ?string
+  __construct(string $name, string $icon, array $screens, array $rights = array (), ?string $home = NULL)
+  homeScreen(): string
+final readonly class SchoolOs\ModuleApi\Menu\PlacedScreen
+  $mainModule: string
+  $screen: SchoolOs\ModuleApi\Menu\Screen
+  $group: string
+  $before: string
+  __construct(string $mainModule, SchoolOs\ModuleApi\Menu\Screen $screen, string $group = '', string $before = '')
+final readonly class SchoolOs\ModuleApi\Menu\Screen
+  const ICON = '/^[a-z][a-z0-9_]{1,39}-[a-z0-9]+(-[a-z0-9]+)*$/'
+  $title: string
+  $key: string
+  $icon: string
+  $role: ?string
+  __construct(string $title, string $key, string $icon, ?string $role = NULL)
+interface SchoolOs\ModuleApi\Module
+  manifest(): SchoolOs\ModuleApi\Manifest
+  register(SchoolOs\ModuleApi\Registrar $registrar): void
+final readonly class SchoolOs\ModuleApi\Notification\DirectMail
+  $kind: string
+  $label: string
+  $recipient: string
+  $followsMailSwitch: bool
+  $before: string
+  __construct(string $kind, string $label, string $recipient, bool $followsMailSwitch = true, string $before = '')
+interface SchoolOs\ModuleApi\Notification\DirectMailer
+  queue(string $kind, string $address, SchoolOs\ModuleApi\Notification\Letter $letter, string $replyTo = ''): bool
+  send(string $kind, string $address, SchoolOs\ModuleApi\Notification\Letter $letter, string $replyTo = '', string $logSubject = ''): bool
+final readonly class SchoolOs\ModuleApi\Notification\Letter
+  $subject: string
+  $body: string
+  $values: array
+  $link: string
+  $tables: array
+  __construct(string $subject, string $body, array $values = array (), string $link = '', array $tables = array ())
+final readonly class SchoolOs\ModuleApi\Notification\LetterTable
+  $head: array
+  $rows: array
+  $foot: array
+  __construct(array $head, array $rows, array $foot = array ())
+final readonly class SchoolOs\ModuleApi\Notification\Notification
+  $code: string
+  $event: string
+  $label: string
+  $description: string
+  $mandatory: bool
+  $role: ?string
+  $link: string
+  $followsMailSwitch: bool
+  $teachersOnly: bool
+  $before: string
+  $addressSetting: string
+  __construct(string $code, string $event, string $label, string $description, bool $mandatory = false, ?string $role = NULL, string $link = '', bool $followsMailSwitch = false, bool $teachersOnly = false, string $before = '', string $addressSetting = '')
+interface SchoolOs\ModuleApi\Notification\StaffNotifier
+  notify(string $code, string $event, int $accountId, SchoolOs\ModuleApi\Notification\Letter $letter): bool
+  notifyAddressee(string $code, string $event, SchoolOs\ModuleApi\Notification\Letter $letter): bool
+  toTestAddress(string $code, string $event, SchoolOs\ModuleApi\Notification\Letter $letter): string
+  subscribe(string $code, int $accountId): void
+final readonly class SchoolOs\ModuleApi\Notification\StudentChannel
+  $key: string
+  $label: string
+  $url: string
+  $relevance: string
+  $news: bool
+  $before: string
+  __construct(string $key, string $label, string $url, string $relevance, bool $news = false, string $before = '')
+interface SchoolOs\ModuleApi\Notification\StudentChannelRelevance
+  relevant(string $studentId, int $grade): bool
+final readonly class SchoolOs\ModuleApi\Notification\StudentLetter
+  $subject: string
+  $body: string
+  $url: string
+  $replyTo: string
+  $values: array
+  $alwaysMail: bool
+  __construct(string $subject, string $body, string $url = '', string $replyTo = '', array $values = array (), bool $alwaysMail = false)
+interface SchoolOs\ModuleApi\Notification\StudentNotifier
+  const GENERAL = 'altalanos'
+  deliver(string $studentId, string $channel, SchoolOs\ModuleApi\Notification\StudentLetter $letter): bool
+  portalUrl(string $path): string
+final readonly class SchoolOs\ModuleApi\Overview\DaySection
+  $title: string
+  $lines: array
+  $url: string
+  $lineUrls: array
+  __construct(string $title, array $lines, string $url = '', array $lineUrls = array ())
+interface SchoolOs\ModuleApi\Overview\DaySectionSource
+  daySection(int $accountId, string $teacherId, DateTimeImmutable $day, bool $first): ?SchoolOs\ModuleApi\Overview\DaySection
+final readonly class SchoolOs\ModuleApi\Overview\Highlight
+  $title: string
+  $when: string
+  $lines: array
+  $buttons: array
+  $details: array
+  $freeTextLines: array
+  __construct(string $title, string $when, array $lines = array (), array $buttons = array (), array $details = array (), array $freeTextLines = array ())
+final readonly class SchoolOs\ModuleApi\Overview\HighlightButton
+  $label: string
+  $url: string
+  $icon: string
+  __construct(string $label, string $url, string $icon)
+interface SchoolOs\ModuleApi\Overview\HighlightSource
+  highlight(int $accountId, string $teacherId, DateTimeImmutable $today): ?SchoolOs\ModuleApi\Overview\Highlight
+interface SchoolOs\ModuleApi\Overview\HomeroomSectionSource
+  styles(): array
+  section(string $classCode): ?string
+interface SchoolOs\ModuleApi\Overview\LiveSlideSource
+  label(): string
+  note(): string
+  programme(DateTimeImmutable $now): ?SchoolOs\ModuleApi\Overview\Programme
+interface SchoolOs\ModuleApi\Overview\LiveSlides
+  sources(): array
+final readonly class SchoolOs\ModuleApi\Overview\Programme
+  $title: string
+  $date: string
+  $signUpOpen: bool
+  $signUpCall: string
+  $slots: array
+  __construct(string $title, string $date, bool $signUpOpen, string $signUpCall, array $slots)
+final readonly class SchoolOs\ModuleApi\Overview\ProgrammeItem
+  $place: string
+  $title: string
+  $detail: string
+  $tag: string
+  __construct(string $place, string $title, string $detail = '', string $tag = '')
+final readonly class SchoolOs\ModuleApi\Overview\ProgrammeSlot
+  $label: string
+  $start: string
+  $end: string
+  $items: array
+  __construct(string $label, string $start, string $end, array $items)
+final readonly class SchoolOs\ModuleApi\Overview\UpcomingItem
+  $date: string
+  $until: string
+  $label: string
+  $text: string
+  $url: string
+  $icon: string
+  __construct(string $date, string $until, string $label, string $text = '', string $url = '', string $icon = 'calendar3')
+interface SchoolOs\ModuleApi\Overview\UpcomingSource
+  upcoming(int $accountId, string $teacherId, DateTimeImmutable $from, DateTimeImmutable $to): array
+final readonly class SchoolOs\ModuleApi\Portal\Child
+  $studentId: string
+  $name: string
+  $classLabel: string
+  $grade: int
+  __construct(string $studentId, string $name, string $classLabel = '', int $grade = 0)
+final readonly class SchoolOs\ModuleApi\Portal\DayItem
+  const NOTICE = 'notice'
+  $time: string
+  $text: string
+  $kind: string
+  $end: string
+  $meta: string
+  $url: string
+  $link: string
+  $icon: string
+  __construct(string $time, string $text, string $kind, string $end = '', string $meta = '', string $url = '', string $link = '', string $icon = '')
+interface SchoolOs\ModuleApi\Portal\DayItemSource
+  items(string $studentId, string $classCode, DateTimeImmutable $day, bool $forParents): array
+final readonly class SchoolOs\ModuleApi\Portal\Message
+  $success: bool
+  $text: string
+  $anchor: string
+  $input: array
+  __construct(bool $success, string $text, string $anchor = '', array $input = array ())
+  static success(string $text, string $anchor = ''): self
+  static error(string $text, string $anchor = '', array $input = array ()): self
+final readonly class SchoolOs\ModuleApi\Portal\OpeningNotice
+  $open: bool
+  $grades: array
+  $subject: string
+  $body: string
+  $url: string
+  $values: array
+  __construct(bool $open, array $grades, string $subject, string $body, string $url, array $values = array ())
+interface SchoolOs\ModuleApi\Portal\OpeningNoticeSource
+  notice(): SchoolOs\ModuleApi\Portal\OpeningNotice
+interface SchoolOs\ModuleApi\Portal\ParentPortalHandler
+  concerns(SchoolOs\ModuleApi\Portal\ParentVisitor $visitor): bool
+  tile(SchoolOs\ModuleApi\Portal\ParentVisitor $visitor): SchoolOs\ModuleApi\Portal\Tile
+  page(SchoolOs\ModuleApi\Portal\ParentVisitor $visitor): SchoolOs\ModuleApi\Portal\PortalPage
+  action(SchoolOs\ModuleApi\Portal\ParentVisitor $visitor, string $action, array $input): ?SchoolOs\ModuleApi\Portal\Message
+final readonly class SchoolOs\ModuleApi\Portal\ParentPortalModule
+  $key: string
+  $label: string
+  $handler: string
+  $before: string
+  __construct(string $key, string $label, string $handler, string $before = '')
+final readonly class SchoolOs\ModuleApi\Portal\ParentVisitor
+  $id: int
+  $name: string
+  $email: string
+  $greetingName: string
+  $children: array
+  __construct(int $id, string $name, string $email, string $greetingName = '', array $children = array ())
+  child(string $studentId): ?SchoolOs\ModuleApi\Portal\Child
+interface SchoolOs\ModuleApi\Portal\PersonalDayItemSource : SchoolOs\ModuleApi\Portal\DayItemSource
+interface SchoolOs\ModuleApi\Portal\PortalHandler
+  concerns(SchoolOs\ModuleApi\Portal\Visitor $visitor): bool
+  tile(SchoolOs\ModuleApi\Portal\Visitor $visitor): SchoolOs\ModuleApi\Portal\Tile
+  page(SchoolOs\ModuleApi\Portal\Visitor $visitor): SchoolOs\ModuleApi\Portal\PortalPage
+  action(SchoolOs\ModuleApi\Portal\Visitor $visitor, string $action, array $input): ?SchoolOs\ModuleApi\Portal\Message
+final readonly class SchoolOs\ModuleApi\Portal\PortalPage
+  $title: string
+  $template: string
+  $data: array
+  __construct(string $title, string $template, array $data = array ())
+final readonly class SchoolOs\ModuleApi\Portal\StudentPortalModule
+  $key: string
+  $label: string
+  $handler: string
+  __construct(string $key, string $label, string $handler)
+final readonly class SchoolOs\ModuleApi\Portal\Tile
+  $title: string
+  $status: string
+  $icon: string
+  $attention: bool
+  $progress: ?array
+  $progressLabel: string
+  $deadline: string
+  $lines: array
+  __construct(string $title, string $status, string $icon = '', bool $attention = false, ?array $progress = NULL, string $progressLabel = '', string $deadline = '', array $lines = array ())
+final readonly class SchoolOs\ModuleApi\Portal\Visitor
+  $id: string
+  $name: string
+  $email: string
+  $greetingName: string
+  $classCode: string
+  $classLabel: string
+  $grade: int
+  __construct(string $id, string $name, string $email, string $greetingName = '', string $classCode = '', string $classLabel = '', int $grade = 0)
+interface SchoolOs\ModuleApi\Portal\VisitorSession
+  firstTime(string $mark): bool
+  clientAddress(): string
+  query(string $name): string
+interface SchoolOs\ModuleApi\Registrar
+  mainModule(SchoolOs\ModuleApi\Menu\MainModule $mainModule): void
+  route(SchoolOs\ModuleApi\Http\Route $route): void
+  job(SchoolOs\ModuleApi\Job\Job $job): void
+  setting(string $name, SchoolOs\ModuleApi\Settings\Setting $setting): void
+  studentPortalModule(SchoolOs\ModuleApi\Portal\StudentPortalModule $module): void
+  parentPortalModule(SchoolOs\ModuleApi\Portal\ParentPortalModule $module): void
+  portalStylesheet(string $path): void
+  kiosk(SchoolOs\ModuleApi\Kiosk\Kiosk $kiosk): void
+  notification(SchoolOs\ModuleApi\Notification\Notification $notification): void
+  directMail(SchoolOs\ModuleApi\Notification\DirectMail $mail): void
+  role(SchoolOs\ModuleApi\Auth\Role $role): void
+  settingsPage(SchoolOs\ModuleApi\Settings\SettingsPage $page): void
+  editableSettings(SchoolOs\ModuleApi\Settings\FieldGroup $group): void
+  accountData(SchoolOs\ModuleApi\Data\AccountData $accountData): void
+  setupRequirement(SchoolOs\ModuleApi\Setup\Requirement $requirement): void
+  placedScreen(SchoolOs\ModuleApi\Menu\PlacedScreen $screen): void
+  timedSwitch(SchoolOs\ModuleApi\Settings\TimedSwitch $switch): void
+  studentChannel(SchoolOs\ModuleApi\Notification\StudentChannel $channel): void
+  openingNotice(string $key, string $source): void
+  calendarSource(string $source): void
+  overviewHighlight(string $source): void
+  homeroomSection(string $source): void
+  receptionVisitors(string $source): void
+  liveSlide(string $key, string $source): void
+  portalDayItems(string $source): void
+  bookingSource(SchoolOs\ModuleApi\Rooms\BookingSource $source): void
+  studentData(SchoolOs\ModuleApi\Data\StudentData $data): void
+  teacherReference(SchoolOs\ModuleApi\Data\Reference $reference): void
+  roomNameReference(SchoolOs\ModuleApi\Data\Reference $reference): void
+  roomIdReference(SchoolOs\ModuleApi\Data\Reference $reference): void
+  bookingParticipants(string $source): void
+  bookingLink(SchoolOs\ModuleApi\Rooms\BookingLink $link): void
+  roomRequestSource(string $source, string $handler): void
+  accessSource(string $kind, string $source, string $before = ''): void
+  overviewDaySection(string $source): void
+  overviewUpcoming(string $source): void
+  parentReference(SchoolOs\ModuleApi\Data\Reference $reference): void
+  parentDeleteBlocker(SchoolOs\ModuleApi\Data\ParentDeleteBlocker $blocker): void
+  yearEndStep(string $step): void
+final readonly class SchoolOs\ModuleApi\Rooms\BookableRoom
+  $id: int
+  $name: string
+  $labelId: ?int
+  $approval: bool
+  $bookable: bool
+  __construct(int $id, string $name, ?int $labelId = NULL, bool $approval = false, bool $bookable = true)
+final readonly class SchoolOs\ModuleApi\Rooms\Booking
+  $id: int
+  $roomId: int
+  $date: string
+  $start: string
+  $end: string
+  $title: string
+  $labelId: ?int
+  $approved: bool
+  $bookerId: ?int
+  __construct(int $id, int $roomId, string $date, string $start, string $end, string $title, ?int $labelId, bool $approved, ?int $bookerId)
+final readonly class SchoolOs\ModuleApi\Rooms\BookingLabel
+  $id: int
+  $name: string
+  __construct(int $id, string $name)
+final readonly class SchoolOs\ModuleApi\Rooms\BookingLink
+  $source: string
+  $kind: string
+  $label: string
+  $field: string
+  $note: string
+  $problem: string
+  __construct(string $source, string $kind, string $label, string $field, string $note, string $problem)
+final readonly class SchoolOs\ModuleApi\Rooms\BookingOutcome
+  $roomName: string
+  $count: int
+  $skipped: array
+  $pending: bool
+  __construct(string $roomName, int $count, array $skipped, bool $pending)
+interface SchoolOs\ModuleApi\Rooms\BookingParticipantSource
+  kind(): string
+  label(): string
+  choices(): array
+  describe(array $keys): array
+  students(string $key): array
+final readonly class SchoolOs\ModuleApi\Rooms\BookingPlan
+  $day: string
+  $start: string
+  $end: string
+  $title: string
+  $note: string
+  $rule: ?SchoolOs\ModuleApi\Calendar\Recurrence
+  $until: ?string
+  $weekdays: array
+  __construct(string $day, string $start, string $end, string $title, string $note, ?SchoolOs\ModuleApi\Calendar\Recurrence $rule = NULL, ?string $until = NULL, array $weekdays = array ())
+final readonly class SchoolOs\ModuleApi\Rooms\BookingSource
+  $key: string
+  $label: string
+  $managedWhere: string
+  $itemNoun: string
+  $words: array
+  __construct(string $key, string $label, string $managedWhere, string $itemNoun, array $words = array ())
+final readonly class SchoolOs\ModuleApi\Rooms\ItemBooking
+  const PENDING = 'fuggoben'
+  const APPROVED = 'jovahagyva'
+  const REJECTED = 'elutasitva'
+  const REVOKED = 'visszavonva'
+  const EXPIRED = 'lejart'
+  $id: int
+  $roomId: int
+  $roomName: string
+  $day: string
+  $start: string
+  $end: string
+  $time: string
+  $state: string
+  $own: bool
+  __construct(int $id, int $roomId, string $roomName, string $day, string $start, string $end, string $time, string $state, bool $own)
+interface SchoolOs\ModuleApi\Rooms\ItemBookings
+  ofItem(string $source, int $itemId, DateTimeImmutable $from): array
+  book(string $source, int $itemId, int $roomId, SchoolOs\ModuleApi\Rooms\BookingPlan $plan, int $bookerId, DateTimeImmutable $now): ?SchoolOs\ModuleApi\Rooms\BookingOutcome
+  request(string $source, int $itemId, SchoolOs\ModuleApi\Rooms\BookingPlan $plan, string $needs, int $requesterId, DateTimeImmutable $now): void
+  cancelOwn(string $source, int $itemId, int $actorId, DateTimeImmutable $now): int
+  withdrawRequest(string $source, int $itemId, DateTimeImmutable $now): int
+  detach(string $source, int $itemId): int
+  openRequest(string $source, int $itemId): ?SchoolOs\ModuleApi\Rooms\ItemRequest
+  lastRejection(string $source, int $itemId): ?string
+  availability(SchoolOs\ModuleApi\Rooms\BookingPlan $plan, array $except = array ()): array
+  attachedRoomNames(string $source, array $itemIds, DateTimeImmutable $from): array
+  roomNames(array $roomIds): array
+  participantsChanged(): void
+final readonly class SchoolOs\ModuleApi\Rooms\ItemRequest
+  $id: int
+  $createdAt: int
+  __construct(int $id, int $createdAt)
+final readonly class SchoolOs\ModuleApi\Rooms\ParticipantChoice
+  $key: string
+  $name: string
+  $count: int
+  __construct(string $key, string $name, int $count)
+final readonly class SchoolOs\ModuleApi\Rooms\ReceptionVisitor
+  $date: string
+  $start: string
+  $end: string
+  $name: string
+  $about: string
+  $room: string
+  $arrival: bool
+  $plate: string
+  $host: string
+  __construct(string $date, string $start, string $end, string $name, string $about, string $room = '', bool $arrival = false, string $plate = '', string $host = '')
+interface SchoolOs\ModuleApi\Rooms\ReceptionVisitorSource
+  visitors(string $from, string $to): array
+final readonly class SchoolOs\ModuleApi\Rooms\Room
+  $name: string
+  $floor: string
+  $floorLabel: string
+  $floorOrder: int
+  $capacity: int
+  $id: int
+  $number: string
+  __construct(string $name, string $floor = '', string $floorLabel = '', int $floorOrder = 0, int $capacity = 0, int $id = 0, string $number = '')
+final readonly class SchoolOs\ModuleApi\Rooms\RoomAvailability
+  $conflicts: int
+  $occasions: int
+  $examples: array
+  __construct(int $conflicts, int $occasions, array $examples)
+interface SchoolOs\ModuleApi\Rooms\RoomBookings
+  const TITLE_MAX = 120
+  rooms(): array
+  labels(): array
+  labelFor(?int $chosenLabelId, ?int $roomLabelId): ?int
+  ofSource(string $source, DateTimeImmutable $from): array
+  find(string $source, int $itemId): ?SchoolOs\ModuleApi\Rooms\Booking
+  book(string $source, int $itemId, int $roomId, DateTimeImmutable $day, string $start, string $end, string $title, string $description, int $bookerId, DateTimeImmutable $now, ?int $labelId = NULL, bool $takeOverImported = true): void
+  remove(string $source, int $itemId): void
+  detach(string $source, int $itemId): void
+  conflicts(int $roomId, DateTimeImmutable $day, string $start, string $end, ?int $exceptBookingId = NULL): array
+interface SchoolOs\ModuleApi\Rooms\RoomRequestSource
+  roomAssigned(int $itemId, int $roomId): void
+  requestClosed(int $itemId): void
+interface SchoolOs\ModuleApi\Rooms\Rooms
+  const NEW = '__uj'
+  all(): array
+  picked(array $fields, string $field): string
+interface SchoolOs\ModuleApi\School\Institution
+  name(): string
+  shortName(): string
+  website(): string
+  timeZone(): DateTimeZone
+  url(string $path): string
+  appUrl(string $app, string $path = ''): string
+  logoUrl(): string
+  tabIconUrl(): string
+  officeEmail(): string
+interface SchoolOs\ModuleApi\School\SchoolNetwork
+  contains(Psr\Http\Message\ServerRequestInterface $request): bool
+interface SchoolOs\ModuleApi\Settings\ChoiceOptions
+  options(string $key): array
+interface SchoolOs\ModuleApi\Settings\EditableSettings
+  get(string $key): string
+  isOn(string $key): bool
+  integer(string $key): int
+  save(array $values, ?int $accountId = NULL): array
+  stored(string $key): ?string
+  set(string $key, string $value, ?int $accountId = NULL): void
+  claim(string $key, string $value, ?int $accountId = NULL): bool
+  remove(string $key): void
+final readonly class SchoolOs\ModuleApi\Settings\Field
+  const TOGGLE = 'toggle'
+  const TEXT = 'text'
+  const TEMPLATE = 'template'
+  const EMAIL = 'email'
+  const NUMBER = 'number'
+  const DATE = 'date'
+  const TIME = 'time'
+  const GRADES = 'grades'
+  const CHOICE = 'choice'
+  const LIMIT = 'limit'
+  const MULTIPLE = 'multiple'
+  const LIVE_MAIL = 'eles_level'
+  const TEST_ADDRESS = 'teszt_email'
+  $key: string
+  $type: string
+  $label: string
+  $default: string
+  $description: string
+  $placeholders: array
+  $min: int
+  $max: int
+  $options: array
+  $optionsFrom: ?string
+  $unit: string
+  $follows: string
+  follows(string $key): self
+  static toggle(string $key, string $label, bool $default, string $description = ''): self
+  static text(string $key, string $label, string $default, string $description = '', array $placeholders = array ()): self
+  static template(string $key, string $label, string $default, string $description = '', array $placeholders = array ()): self
+  static email(string $key, string $label, string $default = '', string $description = ''): self
+  static number(string $key, string $label, int $default, int $min, int $max, string $description = ''): self
+  static date(string $key, string $label, string $default = '', string $description = ''): self
+  static time(string $key, string $label, string $default, string $description = ''): self
+  static grades(string $key, string $label, string $default, string $description = '', array $offered = array (  0 => 5,  1 => 6,  2 => 7,  3 => 8,  4 => 9,  5 => 10,  6 => 11,  7 => 12,)): self
+  static choice(string $key, string $label, array|string $options, string $default = '', string $description = ''): self
+  static limit(string $key, string $label, int $default, int $max, string $unit, string $description = ''): self
+  static multiple(string $key, string $label, array|string $options, string $default = '', string $description = ''): self
+final readonly class SchoolOs\ModuleApi\Settings\FieldGroup
+  $fields: array
+  $title: string
+  $description: string
+  __construct(string $title, array $fields, string $description = '')
+final readonly class SchoolOs\ModuleApi\Settings\Setting
+  const STRING = 'string'
+  const INTEGER = 'integer'
+  const BOOLEAN = 'boolean'
+  const CHOICE = 'choice'
+  const LIST = 'list'
+  $type: string
+  $min: ?int
+  $max: ?int
+  $choices: array
+  $item: ?SchoolOs\ModuleApi\Settings\Setting
+  $required: bool
+  $hasDefault: bool
+  $default: mixed
+  $description: string
+  $hasExample: bool
+  $example: mixed
+  $pattern: ?string
+  $nonEmpty: bool
+  $formerly: ?string
+  static string(): self
+  static integer(?int $min = NULL, ?int $max = NULL): self
+  static boolean(): self
+  static choice(string|int ...$values): self
+  static listOf(SchoolOs\ModuleApi\Settings\Setting $item): self
+  required(): self
+  default(mixed $value): self
+  describe(string $text): self
+  example(mixed $value): self
+  pattern(string $pattern): self
+  nonEmpty(): self
+  formerly(string $path): self
+interface SchoolOs\ModuleApi\Settings\Settings
+  get(string $name): mixed
+  integer(string $name): int
+  string(string $name): string
+  boolean(string $name): bool
+final readonly class SchoolOs\ModuleApi\Settings\SettingsPage
+  $groups: array
+  $screen: string
+  $title: string
+  $savePath: string
+  $intro: string
+  $hooks: ?string
+  __construct(string $screen, string $title, string $savePath, array $groups, string $intro = '', ?string $hooks = NULL)
+interface SchoolOs\ModuleApi\Settings\SettingsPageHooks
+  locked(): array
+  afterSave(array $changed, array $before, ?int $accountId): ?string
+final readonly class SchoolOs\ModuleApi\Settings\TimedSwitch
+  $switch: string
+  $openDate: ?string
+  $openTime: ?string
+  $closeDate: ?string
+  $closeTime: ?string
+  $onMeansClosed: bool
+  __construct(string $switch, ?string $openDate = NULL, ?string $openTime = NULL, ?string $closeDate = NULL, ?string $closeTime = NULL, bool $onMeansClosed = false)
+  keys(): array
+interface SchoolOs\ModuleApi\Settings\TimedSwitches
+  isOn(string $switch, ?DateTimeImmutable $at = NULL): bool
+  opensAt(string $switch): ?DateTimeImmutable
+  closesAt(string $switch): ?DateTimeImmutable
+  apply(string $switch, DateTimeImmutable $now): ?string
+  noticeAfterSave(string $switch, DateTimeImmutable $now, array $changed): ?string
+  overrideWarning(string $switch, DateTimeImmutable $now, array $changed): ?string
+final readonly class SchoolOs\ModuleApi\Setup\Requirement
+  $key: string
+  $label: string
+  $check: string
+  $where: string
+  $screen: ?string
+  __construct(string $key, string $label, string $check, string $where, ?string $screen = NULL)
+interface SchoolOs\ModuleApi\Setup\RequirementCheck
+  check(): SchoolOs\ModuleApi\Setup\Status
+final readonly class SchoolOs\ModuleApi\Setup\Status
+  $met: bool
+  $detail: string
+  static met(string $detail): self
+  static missing(string $detail): self
+final readonly class SchoolOs\ModuleApi\View\LocationPicker
+  const NONE = ''
+  const ROOM = 'terem'
+  const REQUEST = 'keres'
+  const ELSEWHERE = 'mashol'
+  $id: string
+  $roomId: ?int
+  $mode: string
+  $text: string
+  $modes: array
+  $labels: array
+  $requests: bool
+  $textName: string
+  $textMax: int
+  $placeholder: string
+  $legend: string
+  $disabled: bool
+  __construct(string $id, ?int $roomId, string $mode, string $text = '', array $modes = array (  0 => '',  1 => 'terem',  2 => 'keres',  3 => 'mashol',), array $labels = array (), bool $requests = true, string $textName = 'helyszin', int $textMax = 60, string $placeholder = 'pl. Nagytemplom, Eger', string $legend = 'Helyszín', bool $disabled = false)
+interface SchoolOs\ModuleApi\View\Templates
+  render(string $template, array $data = array ()): string
+interface SchoolOs\ModuleApi\View\View
+  e(string $text): string
+  asset(string $file): string
+  csrfField(): string
+  icon(string $name, string $class = ''): string
+  text(string $text): string
+  line(string $text): string
+  template(string $template, array $values = array ()): string
+  heading(string $title): string
+  userPicker(string $name, array $users, array $selected): string
+  roomPicker(string $name, string $id, string $value, bool $disabled = false, string $label = 'Terem', bool $allowNew = true): string
+  locationPicker(SchoolOs\ModuleApi\View\LocationPicker $picker): string

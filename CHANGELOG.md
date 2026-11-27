@@ -1,0 +1,173 @@
+# Changelog
+
+Every change of the public surface (`api.txt`) has an entry here, under the version it goes into. The versioning is
+[SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
+interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
+
+## 2.0.0 (2026-11-27)
+
+The first version of the API as its own package. It replaces the 1.x surface, which was a list of the host's own
+classes (`Digiszter\Core\ModuleApi::STABLE`, the host's `provide` of `school-os/module-api` 1.2.0): a 1.x module
+package does not install on a 2.x host.
+
+- `Module` with `manifest()` (`Manifest`: the module's name and its own tables, by name) and `register(Registrar)`:
+  one typed registration model for every module, built in or installed as a package.
+- Registrations: `Menu\MainModule` and `Menu\Screen`, `Http\Route` (a PSR-15 request handler, the screen and rights it
+  needs), `Job\Job` with `Job\JobHandler`, `Settings\Setting` (the shape of a key of the module's settings block),
+  `Portal\StudentPortalModule` with `Portal\PortalHandler`, `Portal\Tile`, `Portal\PortalPage`, `Portal\Message` and
+  `Portal\Visitor`, `Notification\Notification` (a staff notification's code and event in the users' notification
+  settings).
+- Ports, injected into the module's constructors by the host: `Data\Database` (the module's own tables),
+  `Auth\Actor`, `School\Institution`, `Settings\Settings`, `Http\Page` (the staff application's page frame),
+  `View\View` (in templates); and the PSR interfaces `Psr\Log\LoggerInterface` (the module's own log channel; the 1.x
+  `Log::module()` call is gone), `Psr\Clock\ClockInterface`, `Psr\Http\Message\ResponseFactoryInterface` and
+  `Psr\Http\Message\StreamFactoryInterface`.
+- For a module with its own staff screens (the Alapítvány's conversion, T-031 2/8): `Auth\Role` with `Auth\RoleRule`
+  (a menu screen given by a rule, `Menu\Screen::$role`), `Http\Route::action()` (one handler serving several routes,
+  the request attribute `Route::ACTION`), `Http\Responses` (htmx fragments, toasts, events, the confirmation dialog
+  `Http\Confirmation`, JSON, a spreadsheet download, the refusals), `Http\EarlyResponse` and `InvalidInput` (an answer
+  or wrong input thrown from deep in a handler), `Http\Page::renderBody()` with the host's scripts (`Page::HTMX`,
+  `Page::SPREADSHEET_DOWNLOAD`, `Page::SPREADSHEET_UPLOAD`), more `View\View` helpers (`icon`, `text`, `line`, `heading`,
+  `userPicker`), `Directory\StaffDirectory` with `Directory\StaffMember`, `Notification\StaffNotifier` with
+  `Notification\Letter` (and `Notification`'s role, link, mandatory flag and mail switch), `Settings\SettingsPage`,
+  `Settings\FieldGroup`, `Settings\Field` and `Settings\EditableSettings` (settings the staff edit in the application),
+  `Files\FileStore`, `Files\Uploads` with `Files\UploadedFile`, `Log\AuditLog`, `Data\AccountData` with
+  `Data\AccountDataHandler` (what an account's deletion does to the module's tables), `Setup\Requirement` with
+  `Setup\RequirementCheck` and `Setup\Status`, `Data\Database::table()` (the name of a manifest table in the SQL),
+  `School\Institution::timeZone()` and `url()`.
+- `Notification\DirectMailer` with `Notification\DirectMail` (`Registrar::directMail()`): a letter to an address without a
+  user account (a parent, an applicant, an outside guest), from a template, queued in the caller's transaction, following
+  the module's live mail switch; `Http\RequestInput`: the request's form fields or query string, read typed.
+- For a module that existed before the API (the Szent Imre-nap's conversion, T-031 3/8):
+  - `Manifest::$code`: the key the host stores the module's data under (settings, notification code and mail switch,
+    direct mail kinds, booking source); the name by default, a converted module keeps its old code.
+  - Order in the host's lists: `before` on `Job\Job`, `Notification\Notification`, `Notification\DirectMail`,
+    `Notification\StudentChannel` and `Menu\PlacedScreen`; `Notification::$teachersOnly`.
+  - `Menu\PlacedScreen` (`Registrar::placedScreen()`): a screen of the module in another main module's menu; the page
+    at its address is framed under that main module.
+  - `Directory\StudentDirectory` with `Directory\Student`: the school's students of the current school year, read-only.
+  - `Directory\TeacherDirectory` with `Directory\Teacher`, and `Auth\Actor::teacherId()`: the teacher registry.
+  - `Rooms\Rooms` with `Rooms\Room` and `View\View::roomPicker()`: the room registry and the host's room picker;
+    `Registrar::roomNameReference()` and `Registrar::teacherReference()` with `Data\Reference`: the columns the host
+    rewrites when a room or a teacher is renamed or merged.
+  - `Rooms\RoomBookings` with `Rooms\Booking`, `Rooms\BookableRoom`, `Rooms\BookingLabel` and `Rooms\BookingSource`
+    (`Registrar::bookingSource()`): the room bookings the module manages for its own items.
+  - `Rooms\ReceptionVisitorSource` with `Rooms\ReceptionVisitor` (`Registrar::receptionVisitors()`): the reception's
+    list of visitors.
+  - `Calendar\CalendarSource` with `Calendar\CalendarEntry` (`Registrar::calendarSource()`) and
+    `Calendar\CalendarInvalidation`: the module's entries in the staff members' calendars.
+  - `Notification\StudentNotifier` with `Notification\StudentLetter`, `Notification\StudentChannel` and
+    `Notification\StudentChannelRelevance` (`Registrar::studentChannel()`): letters and push notifications to students.
+  - `Portal\OpeningNoticeSource` with `Portal\OpeningNotice` (`Registrar::openingNotice()`): the students' news letter
+    when something of the module opens.
+  - `Portal\DayItemSource` with `Portal\DayItem` (`Registrar::portalDayItems()`): the module's lines of a student's day
+    on the student and the parent portal.
+  - `Overview\HighlightSource` with `Overview\Highlight` and `Overview\HighlightButton` (`Registrar::overviewHighlight()`),
+    `Overview\HomeroomSectionSource` (`Registrar::homeroomSection()`), `Overview\LiveSlideSource` with
+    `Overview\Programme`, `Overview\ProgrammeSlot` and `Overview\ProgrammeItem` (`Registrar::liveSlide()`): the module
+    on the staff overview, the homeroom teacher's class page and the school's displays.
+  - `Data\StudentData` (`Registrar::studentData()`): the module's tables with students' rows, deleted and listed with
+    the student's data.
+  - `Documents\Pdf` and `Http\Responses::pdf()`: a PDF of the module's HTML document, opened in the browser;
+    `View\Templates`: a module template rendered outside a response.
+  - `Settings\Field::date()`, `time()`, `grades()` and `choice()` (with `Settings\ChoiceOptions`), `Settings\TimedSwitch`
+    (`Registrar::timedSwitch()`) with the `Settings\TimedSwitches` port, `Settings\SettingsPageHooks`
+    (`SettingsPage::$hooks`: locked fields, the work after a save), `Settings\EditableSettings::stored()`, `set()`,
+    `claim()` and `remove()` (the module's own state in its settings store); reading a key no field registers gives
+    its stored value or `''`, saving one throws.
+  - `Data\Database::backup()`: the module's tables saved into a backup file of the installation (before the module
+    empties them).
+  - `Notification\StudentLetter::$values` (its body is a template filled by the host, as a `Letter`'s, the `{school.…}` placeholders too); a
+    `Notification\Notification` link may carry a query string.
+  - `Menu\MainModule::$home`: the screen the menu item leads to, when not the first.
+  - `Auth\Role::$teachersOnly`: a teachers' role, its rule asked only for a staff member paired with a teacher.
+  - `Notification\StaffNotifier::toTestAddress()`: a sample of a notification to the module's test address.
+  - A `Calendar\CalendarEntry` key may contain hyphens (a moved module keeps its synced events' ids).
+  - `School\Institution::appUrl()`: the address of another app of the installation (the student portal, a kiosk).
+- Declarative kiosks, the module's own icons and its student portal modules (T-031 4/8):
+  - `Kiosk\Kiosk` (`Registrar::kiosk()`): a public site of the module's own host name, served by the host's common
+    kiosk entry point (the web server names it, no PHP of the module in a web root). It gathers what were separate
+    lists: its routes (PSR-15 handlers, `/api/…` calls counted in the portal usage statistics), its host name key,
+    mail sender, session cookie, statistics surface (`Kiosk\KioskUsers` with `Kiosk\KioskUser`) and log source.
+  - `Kiosk\CodeLogin` with `Kiosk\CodeRequest` and `Kiosk\CodeCheck`: the e-mail code login of a kiosk's visitors.
+  - `Notification\DirectMailer::send()`: a letter sent after the response (a login code), not queued.
+  - `Portal\VisitorSession`: the student portal visitor's session marks and address; `Portal\Visitor::$greetingName`,
+    `$classCode`, `$classLabel`, `$grade`; `Portal\Tile::$progress`, `$progressLabel`, `$deadline`, `$lines`;
+    `Portal\Message::$anchor` and `$input` (the place on the page and the form's values after an error);
+    `Registrar::portalStylesheet()`: a stylesheet of the module's portal pages.
+  - `School\Institution::logoUrl()` and `tabIconUrl()`: the school's logo and tab icon for a kiosk page.
+  - `Menu\MainModule::ICON` and `Menu\Screen::ICON`: an icon is a Bootstrap Icons name (`bi-…`) or the module's own
+    (`<module>-<file>`, the SVG file `icons/<file>.svg` of its static files, built into its sprite by the host).
+- For a module that shows things on the school's screens (the InfoTV's conversion, T-031 5/8):
+  - `Overview\LiveSlides`: the switched-on modules' live slide sources, by their keys, for the module that shows them.
+  - `School\SchoolNetwork`: whether a request comes from inside the school's network (a kiosk page for the school's
+    own screens).
+  - `School\Institution::website()`: the school's public website.
+  - `Settings\Setting::formerly()`: the key of a former integration block the value was kept in before the module had
+    its own key; the host reads it from there while the module's key is missing.
+  - `Kiosk\Kiosk::$usage` may be empty: an unattended display nobody operates, not in the usage statistics (no API,
+    no code login).
+- For the modules of the parents and of the room booking (the Könyvfelajánlás's and the Szeretetszolgálat's conversion,
+  T-031 6/8):
+  - `Directory\ParentDirectory` with `Directory\Guardian`: the school's parent registry, read-only (a parent by id or
+    by the e-mail address of a child's parent in some grades, the parents of students, the children of parents).
+  - `Registrar::parentReference()` and `parentDeleteBlocker()` (`Data\ParentDeleteBlocker`): a manifest column that
+    holds a parent's id follows a merge of the registry, and a table whose row keeps the parent from being deleted.
+  - `Kiosk\Kiosk::$parents` and `$grades`: a kiosk of the registry's parents (its code login's subject is the parent's
+    id), the statistics name them, those of children in the grades.
+  - `Notification\Notification::$addressSetting` with `Notification\StaffNotifier::notifyAddressee()`: a notification to
+    the address of a setting of the module (an account's address by its channels, any other address by e-mail).
+  - `Notification\Letter::$tables` (`Notification\LetterTable`): a table in a letter's body, in a placeholder's place.
+  - `View\View::template()`: a text template of the module's settings as HTML, the values filled in escaped (a kiosk's
+    editable text on its page).
+  - `Rooms\ItemBookings` with `Rooms\BookingPlan`, `Rooms\BookingOutcome`, `Rooms\ItemBooking`, `Rooms\ItemRequest` and
+    `Rooms\RoomAvailability`: the room bookings and room requests of the module's own items (a booking or a series, the
+    room's availability, the bookings a room's owner attached, the participants' change); `Rooms\RoomRequestSource`
+    (`Registrar::roomRequestSource()`): a fulfilled or closed room request's outcome back to the item.
+  - `Rooms\BookingParticipantSource` with `Rooms\ParticipantChoice` (`Registrar::bookingParticipants()`): a kind of a
+    room booking's participants (the students of one of the module's items); `Rooms\BookingLink`
+    (`Registrar::bookingLink()`): a room's owner ties a booking to an item in the booking form.
+  - `Rooms\BookingSource` may name neither where its bookings are managed nor its item's noun: the room booking then
+    edits them as its own (one of the two alone is refused); `Rooms\BookableRoom::$approval` and `$bookable`;
+    `Registrar::roomIdReference()`: a column holding a room's registry id.
+  - `Calendar\SchoolCalendar` with `Calendar\Schedule` and `Calendar\Recurrence`: the school days and a recurring item's
+    occurrences by the school's rules (A/B weeks, the n-th weekday of the month, the room booking's series rules).
+  - `Data\Seats`: the free seats of an item in a manifest table, taken and given back atomically, and the student's
+    sign-up lock (the Szent Imre-nap uses it too).
+  - `Directory\NameMatcher`: a typed person name matched to people by the installation's name key;
+    `Directory\Student::$email` and `Directory\Teacher::$email`.
+  - `Auth\AccessSource` with `Auth\AccessEntry` (`Registrar::accessSource()`): the roles the module's data gives staff
+    accounts, in the host's user list; `Notification\StaffNotifier::subscribe()`: an account's notifications of the
+    code switched on (on getting such a role).
+  - `Overview\DaySectionSource` with `Overview\DaySection` (`Registrar::overviewDaySection()`) and
+    `Overview\UpcomingSource` with `Overview\UpcomingItem` (`Registrar::overviewUpcoming()`): the module on the staff
+    overview's day cards and in its upcoming list.
+  - `Http\Flash`: a message for the user's next page after a redirect; `View\View::locationPicker()` with
+    `View\LocationPicker`: the host's place picker of an item (a school room, a room request, elsewhere).
+  - `Settings\Field::limit()` (an upper limit with a switch) and `multiple()` (several options);
+    `Settings\ChoiceOptions::options()` may give int keys (`array<array-key,string>`, as `Field::$options`).
+  - `Notification\StudentLetter::$alwaysMail`: a circular letter goes by e-mail even to a student who asked for push.
+  - `Portal\PersonalDayItemSource`: a source of the student's own plans, shown on a day the students are not in too;
+    `Portal\VisitorSession::query()`: a query parameter of the portal page's request (its filters).
+- For the office's exam and open day modules (the Központi írásbeli's and the Nyitott iskola's conversion, T-031 7/8):
+  - `Kiosk\KioskSession`: a kiosk visitor's session (the module's values, the form token, a new session id, the
+    visitor's address) for a kiosk of server-rendered pages and posted forms; `Kiosk\LoginBrake`: the brakes of a
+    kiosk's own login (an id and a birth date) per network address and per subject; `Kiosk\KioskActivity`: the usage
+    statistics of a kiosk's pages (the host records only the calls of its JSON API by itself).
+  - `Kiosk\Kiosk::$anonymous`, `$countNote` and `$possibleUsers` (`Kiosk\KioskUserIds`): a kiosk whose users have no
+    account is counted in the statistics, never named, with who could have logged in.
+  - `Data\YearEndStep` (`Registrar::yearEndStep()`): the module's own step of the school year's rollover.
+  - `Data\Database::purgeBackups()`: the module's own old backups deleted.
+  - `School\Institution::officeEmail()`: the school office's address.
+  - `Directory\TeacherDirectory::teachersOfSubject()`: a subject's teachers.
+  - `Rooms\RoomBookings::detach()` (a begun booking kept as the room's past) and `book()`'s `$takeOverImported`;
+    `Rooms\Room::$id` and `$number`.
+  - `Settings\SettingsPage`: its screen may be one placed in a main module of the host.
+  - `Data\StudentData::$seats` (`Data\StudentSeats`): a student's deleted rows give back the seats they held.
+  - `Settings\Field::follows()`: the second field of a from–to pair moves with the first.
+- The close of the conversions (T-031 8/8):
+  - `Portal\ParentPortalModule` with `Portal\ParentPortalHandler`, `Portal\ParentVisitor` and `Portal\Child`
+    (`Registrar::parentPortalModule()`): the module's tile and page on the parent portal, its actions posted there. A
+    new method of `Registrar`, which only the host implements.
+  - A module package's tables come from its own migrations (`database/migrations/`, run by the host's
+    `bin/migrate.php`); its `database/schema/` is no longer read (a host rule, no change of the surface).
