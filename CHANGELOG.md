@@ -4,6 +4,77 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.1.0 (2026-12-01)
+
+- `Job\JobPolicy` and `Job::$policy` (D-23, #1872): how the host supervises a scheduled job — its importance
+  (`normal`, `critical`), its maximum runtime and late tolerance in seconds, and its retry rule when the database
+  connection breaks under a run (`rerun` once, or `none`: never run again blindly). Optional (null: the defaults, normal,
+  900 s, 300 s, rerun, which fit a repeatable job), so an existing `Job` is unchanged. The host judges each job by it (overrunning,
+  interrupted, failing, missed with the clock changes, slow; `bin/scheduler.php jobs`); it never stops a run.
+- `View\View::themeAttributes()` and `View\View::themeHead()`: a page that draws its own frame (a kiosk) gets the
+  host's colour theme for kiosks, the light or dark one by the device's setting, without a flash of the light one; its
+  stylesheet uses the theme's colour roles. The host implements them; a module only calls them. The test kit's
+  `TestView` has them from `school-os/module-testkit` 2.1.0, so a module's tests need that version with this one.
+- The integration contract (D-24, `Integration\`): a module registers the functions it owns
+  (`Registrar::integrationFunction()`, `Integration\IntegrationFunction`: a namespaced id, a `MAJOR.MINOR` contract version,
+  a port interface, capabilities and the handler of pushed messages, `Integration\InboundHandler`) and in-process adapters
+  of any function (`Registrar::integrationAdapter()`, `Integration\IntegrationAdapter`: a namespaced provider id, the
+  version it implements, capabilities). `Integration\Compatibility` is the host's fit rule (same major, no newer minor,
+  only the function's capabilities, the port implemented). New ports: `Integration\Adapters` (the installation's bound
+  adapter of the module's own function, fail closed with `Integration\AdapterUnavailable` and its reason;
+  `Integration\AdapterStatus` for a status line) and `Integration\OutboundHttp` (an adapter's https call, only to its
+  binding's allowlist; `Integration\OutboundFailure`). Value objects: `Integration\ExternalId`, `Integration\InboundMessage`,
+  `Integration\Outcome` (accepted, duplicate, transient, permanent, uncertain), `Integration\RetryPolicy`,
+  `Integration\Freshness`. The host implements the ports and `Registrar`'s two new methods; the test kit's
+  `RecordingRegistrar` records them from `school-os/module-testkit` 2.1.0.
+- The port of the core function `core.printers` 1.0 (#1939), so a module package's in-process adapter can
+  implement it with the API only: `Printing\PrintersSource` (its id, version and the `copy`/`scan` capabilities; a
+  source's current snapshots) and its value objects `Printing\PrintCounterSnapshot` (one reading of one device: full or
+  partial, the school day optional) and `Printing\PrintCounterReading` (an account's cumulative counters; a value the
+  source does not report is null, never 0). `data()` gives the message's `data` of the HTTPS form
+  (docs/sos/print-counters/schema-1.0.json). The host's evening job takes the bound adapter's snapshots.
+- The port of the core function `core.entry_system` 1.0 (#1938), so a module package's in-process adapter of a door
+  access system can implement it with the API only: `AccessControl\EntrySystemSource` (its id, version and the `people`
+  capability; the events after the host's cursor, and the person directory) and its value objects
+  `AccessControl\EntryEvent` (one pass: the source's stable event, person and door ids, the time with its offset, the
+  normalised entry point and direction), `AccessControl\EntryEventBatch` (a batch and the cursor after it),
+  `AccessControl\EntryPeople` (a full or partial person list) and `AccessControl\EntryPerson` (id, name, group, cards;
+  no birth date). `data()` gives the message's `data` of the HTTPS form (docs/sos/entry-events/schema-1.0.json). The
+  host's job takes the bound adapter's events every two minutes.
+- The port of the core function `core.wifi` 1.0 (#1940), vendor-neutral: `Wifi\WifiControl` (its id, version and the
+  optional `schedule`, `on_air` and `passwords` capabilities; a source's `report()`, `apply()` of the desired state and a
+  network's `password()`, in-process only) with its value objects `Wifi\WifiReport` (a source's networks at one moment,
+  complete or partial), `Wifi\WifiNetwork` (a stable id, the network name, the role `room`/`guest`/`other`, a room
+  network's room number, the observed state where null is unknown, the applied generation, a local override),
+  `Wifi\WifiOverride` (temporary or durable), `Wifi\WifiDesiredState` (one document with a generation and a validity, not
+  a command queue), `Wifi\WifiDesiredNetwork` and `Wifi\WeekWindows` (the weekly on-windows in minutes). `data()` gives
+  the HTTPS form's report and desired-state documents (docs/sos/wifi-control/).
+- The port of the core function `core.calendar` 1.0 (#1941), vendor-neutral, in-process only:
+  `ExternalCalendar\CalendarProvider` (its id, version and the optional `personal`, `attendees`, `notify`, `versions`,
+  `changes` and `series` capabilities; the owner's managed events, every event of a period, `find()`, an idempotent
+  `create()` per key, a field-scoped `update()`, `delete()`, the changes after a cursor and a series' rule) with its
+  value objects `ExternalCalendar\CalendarRef` (a person's own or a shared calendar), `ExternalCalendar\EventTime` (a
+  date, or a wall time with its IANA zone: a skipped time refused, a repeated one its first pass),
+  `ExternalCalendar\CalendarEvent` (the content, the host's owner, key and private properties, the provider's id,
+  version and status), `ExternalCalendar\Attendee`, `ExternalCalendar\EventRecurrence` (an RFC 5545 rule read from the
+  calendar), `ExternalCalendar\CalendarChanges` and `ExternalCalendar\CalendarRefusal` (conflict, gone, forbidden,
+  cursor expired, unsupported). The test kit's `FakeCalendarProvider` and `CalendarConformance` from
+  `school-os/module-testkit` 2.1.0. Not the module calendar of a teacher's day (`Calendar\`): another thing.
+- The permission contract (D-26, #1905): a module proposes, it never grants. `Auth\PermissionRegistrar::permissionBundle()` with
+  `Auth\PermissionBundle` (a namespaced id `<module>.<name>`, a whole-number version, a name, the module's own rights,
+  the position types it is meant for, whether it is for a unit's position): an offer the installation's rights admin
+  approves as a role, with its effect shown; an update of the bundle is offered with its difference.
+  `PermissionRegistrar::permission()` with `Auth\Permission`: what the module declares of one of its own rights (sensitive: never
+  passed to a substitute; asked in an organisational unit). `PermissionRegistrar::positionType()` with `Auth\PositionType`: a
+  functional position type (`<module>.<name>`, default name, most holders, unit) the admin may create positions of while
+  the module is on; it grants nothing. New read-only port `Auth\Permissions`: whether an account has one of the
+  module's own rights in the institution or in a unit (`allows()`), who has it (`holders()`), in which units
+  (`units()`); another right is never held (fail closed); it has no write method. The host refuses at startup a bundle
+  or a declaration of a right that is not the module's own, and an id outside its namespace. The host implements the
+  port and the optional `PermissionRegistrar` next to `Registrar`, which is unchanged (an existing
+  `Registrar` implementation stays valid; a module asks `instanceof PermissionRegistrar`); the test kit records them and fakes the port from
+  `school-os/module-testkit` 2.1.0. `Actor` is unchanged.
+
 ## 2.0.0 (2026-11-27)
 
 The first version of the API as its own package. It replaces the 1.x surface, which was a list of the host's own

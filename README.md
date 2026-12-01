@@ -38,7 +38,7 @@ e-mail off), grouped under the module's first main module; `Notification\StaffNo
 The host builds the module's classes (`NotesPage`, `NotesRetention`, `NotesPortal` and what they need) by their
 constructors. A constructor may take:
 
-- this API's ports: `Data\Database`, `Auth\Actor`, `School\Institution`, `Settings\Settings`, `Http\Page`;
+- this API's ports: `Data\Database`, `Auth\Actor`, `Auth\Permissions`, `School\Institution`, `Settings\Settings`, `Http\Page`;
 - `Psr\Log\LoggerInterface` (the module's own log channel), `Psr\Clock\ClockInterface`,
   `Psr\Http\Message\ResponseFactoryInterface`, `Psr\Http\Message\StreamFactoryInterface`;
 - the module's own classes (built the same way, one instance per request or job run).
@@ -49,6 +49,19 @@ container, a host class or a service the host did not bind.
 The request handlers are PSR-15 handlers: they get a PSR-7 request (the route's placeholders as attributes, the
 parsed body for a form) and return a PSR-7 response, usually `Page::render()`. The host checks the login and the rights
 of the route before the handler runs.
+
+## Permissions (D-26)
+
+A module declares, it never grants. The declarations are an optional interface of their own, `Auth\PermissionRegistrar`
+(`Registrar` is unchanged, so an older registrar implementation stays valid): a module calls them when
+`$registrar instanceof PermissionRegistrar`. `permissionBundle()` offers a versioned bundle of the module's own rights
+(`<module>.<bundle>`, its screens' `_o`/`_i` keys and its main module's action rights) with the position types it
+expects; `permission()` marks an own right sensitive (never passed to a substitute) or unit-scoped; `positionType()`
+declares a functional position type (`<module>.<type>`). The host offers the bundle to the rights administrator, who
+approves it as a role with its effect previewed; installing, updating or switching the module grants nothing, and a
+switched-off module's rights open nothing. `Auth\Permissions` (a constructor port) reads the effective rights for the
+module's own rights only: `allows()`, `holders()`, `units()`; any other right is never held. The test kit's
+`FakePermissions` and `RecordingRegistrar::ownRightProblems()` give the same without a host.
 
 ## Rules a module keeps
 
@@ -61,11 +74,10 @@ of the route before the handler runs.
 
 ## Versions and release
 
-SemVer, recorded in `CHANGELOG.md`. The package has no `version` field: the version is its tag when it lives in its own
-repository; inside the School OS repository the host pins it in its path repository (`options.versions`). The
-directory can be split into its own repository as it is (`git subtree split --prefix packages/module-api`), with this
+SemVer, recorded in `CHANGELOG.md`. The package has no `version` field: in its release repository the version is its
+tag; inside the School OS repository the host pins it in its path repository (`options.versions`). The directory's own
 `composer.json`, tests and static analysis (`composer install && vendor/bin/phpunit && vendor/bin/phpstan analyse -c
-phpstan.neon.dist`), which need nothing of the host.
+phpstan.neon.dist`) need nothing of the host.
 
 A release, in the School OS repository's pull request that closes it:
 
@@ -76,7 +88,15 @@ A release, in the School OS repository's pull request that closes it:
 3. the host's path repository names the same version (the root `composer.json`, `options.versions`; the contract test
    compares it with the first heading), and `school-os/module-testkit` gets a version of the same major with its own
    dated heading;
-4. after the merge, the merge commit on `main` is tagged `module-api-vX.Y.Z` and `module-testkit-vX.Y.Z`. Publishing
-   the split repositories (`vX.Y.Z` tags there, Packagist) is the export of #1856, not part of a release here.
+4. after the merge, a commit of `main` is exported (`php tools/package-export/export.php export --commit SHA --out DIR
+   --release --base RELEASE-REPOSITORIES [--component C --version X.Y.Z]`, or the „Module API package export” workflow;
+   `--base` continues the release repositories' `main`, `--component` releases one package while the other may be
+   open): both packages' release repositories (one commit per
+   release, its message naming the source commit and tree; a tag `X.Y.Z` without `v`, as the host reads the installed
+   version), their Composer archives, the manifests and `SHA256SUMS`, then the release trial on exactly that export
+   (`tools/modules/package-release-trial.sh --exports DIR`). The same export is published (`export.php publish`: never
+   with force, a tag is never moved) and signed by the release pipeline (#1858) behind the release gate, whose tags in
+   this repository are `module-api/vX.Y.Z` and `module-testkit/vX.Y.Z` (docs/sos/RELEASE.md).
 
-The licence is that of the School OS repository it comes from.
+The export takes only the directory's tracked files, `composer.json` without `repositories`; a release repository is
+never edited by hand. The source and the licence: `NOTICE`.

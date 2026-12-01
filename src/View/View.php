@@ -59,4 +59,19 @@ interface View
 
     /** The host's place picker of an item ({@see LocationPicker}, HTML): the school's bookable rooms, a room request, elsewhere. */
     public function locationPicker(LocationPicker $picker): string;
+
+    /**
+     * The attributes of a page's own `<html>` element that give it the host's colour theme for kiosks (a kiosk's page,
+     * which draws its whole frame): `<html lang="hu" <?= $view->themeAttributes() ?>>`. The page follows the light or
+     * dark setting of the device, between the host's light and dark kiosk theme ({@see themeHead()}).
+     */
+    public function themeAttributes(): string;
+
+    /**
+     * The theme's part of such a page's `<head>` (HTML), before the module's own stylesheet: the colour scheme, the switch
+     * to the dark theme on a dark device before the first paint, and the host's theme stylesheets. The module's
+     * stylesheet uses their colour roles (`--bg`, `--surface`, `--surface-alt`, `--text`, `--text-muted`, `--border`,
+     * `--focus`, `--label`, `--danger`, `--success`, `--primary-fill` with `--primary-text`…) instead of fixed colours.
+     */
+    public function themeHead(): string;
 }

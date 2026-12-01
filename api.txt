@@ -1,3 +1,59 @@
+final readonly class SchoolOs\ModuleApi\AccessControl\EntryEvent
+  const ENTRANCE = 'entrance'
+  const BOTH_WAYS = 'both_ways'
+  const ENTRY_ONLY = 'entry_only'
+  const INSIDE = 'inside'
+  const POINTS = array (
+  0 => 'entrance',
+  1 => 'both_ways',
+  2 => 'entry_only',
+  3 => 'inside',
+)
+  const IN = 'in'
+  const OUT = 'out'
+  const NONE = 'none'
+  const GRANTED = 'granted'
+  const UNKNOWN_CARD = 'unknown_card'
+  const MAX_DOOR_NAME = 60
+  $id: string
+  $occurredAt: DateTimeImmutable
+  $person: ?string
+  $door: string
+  $doorName: string
+  $point: string
+  $direction: string
+  $result: string
+  __construct(string $id, DateTimeImmutable $occurredAt, ?string $person, string $door, string $doorName, string $point, string $direction, string $result = 'granted')
+  data(): array
+final readonly class SchoolOs\ModuleApi\AccessControl\EntryEventBatch
+  const MAX_EVENTS = 5000
+  $events: array
+  $cursor: ?string
+  __construct(array $events, ?string $cursor)
+final readonly class SchoolOs\ModuleApi\AccessControl\EntryPeople
+  const MAX_PEOPLE = 5000
+  $people: array
+  $id: string
+  $takenAt: DateTimeImmutable
+  $full: bool
+  __construct(string $id, DateTimeImmutable $takenAt, bool $full, array $people)
+  data(): array
+final readonly class SchoolOs\ModuleApi\AccessControl\EntryPerson
+  const MAX_TEXT = 100
+  const MAX_CARDS = 20
+  $cards: array
+  $id: string
+  $familyName: string
+  $givenName: string
+  $group: string
+  __construct(string $id, string $familyName, string $givenName, string $group = '', array $cards = array ())
+  data(): array
+interface SchoolOs\ModuleApi\AccessControl\EntrySystemSource
+  const FUNCTION = 'core.entry_system'
+  const VERSION = '1.0'
+  const PEOPLE = 'people'
+  events(?string $cursor): SchoolOs\ModuleApi\AccessControl\EntryEventBatch
+  people(): SchoolOs\ModuleApi\AccessControl\EntryPeople
 final readonly class SchoolOs\ModuleApi\Auth\AccessEntry
   $accountId: int
   $kind: string
@@ -13,6 +69,38 @@ interface SchoolOs\ModuleApi\Auth\Actor
   name(): string
   teacherId(): ?string
   can(string $right): bool
+final readonly class SchoolOs\ModuleApi\Auth\Permission
+  $right: string
+  $sensitive: bool
+  $unit: bool
+  __construct(string $right, bool $sensitive = false, bool $unit = false)
+final readonly class SchoolOs\ModuleApi\Auth\PermissionBundle
+  const ID = '/^[a-z][a-z0-9_]{1,39}\\.[a-z][a-z0-9_]{1,59}$/'
+  const RIGHT = '/^[a-z][a-z0-9_]{1,63}$/'
+  $rights: array
+  $positions: array
+  $id: string
+  $version: int
+  $name: string
+  $description: string
+  $unit: bool
+  __construct(string $id, int $version, string $name, array $rights, string $description = '', array $positions = array (), bool $unit = false)
+  owner(): string
+interface SchoolOs\ModuleApi\Auth\PermissionRegistrar
+  permission(SchoolOs\ModuleApi\Auth\Permission $permission): void
+  permissionBundle(SchoolOs\ModuleApi\Auth\PermissionBundle $bundle): void
+  positionType(SchoolOs\ModuleApi\Auth\PositionType $type): void
+interface SchoolOs\ModuleApi\Auth\Permissions
+  allows(int $accountId, string $right, ?int $unit = NULL): bool
+  holders(string $right, ?int $unit = NULL): array
+  units(int $accountId, string $right): array
+final readonly class SchoolOs\ModuleApi\Auth\PositionType
+  $type: string
+  $name: string
+  $maxHolders: ?int
+  $unit: bool
+  __construct(string $type, string $name, ?int $maxHolders = NULL, bool $unit = false)
+  owner(): string
 final readonly class SchoolOs\ModuleApi\Auth\Role
   $key: string
   $rule: string
@@ -172,6 +260,131 @@ interface SchoolOs\ModuleApi\Directory\TeacherDirectory
   teachersOfSubject(string $subject): array
 interface SchoolOs\ModuleApi\Documents\Pdf
   fromHtml(string $html, bool $landscape = false): string
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\Attendee
+  const ACCEPTED = 'accepted'
+  const DECLINED = 'declined'
+  const TENTATIVE = 'tentative'
+  const NEEDS_ACTION = 'needs_action'
+  $email: string
+  $response: ?string
+  __construct(string $email, ?string $response = NULL)
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\CalendarChanges
+  $events: array
+  $cursor: string
+  __construct(array $events, string $cursor)
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent
+  const CONFIRMED = 'confirmed'
+  const CANCELLED = 'cancelled'
+  const MOVED = 'moved'
+  const MUTED = 'muted'
+  const STRONG = 'strong'
+  const TITLE = 'title'
+  const TIME = 'time'
+  const LOCATION = 'location'
+  const DESCRIPTION = 'description'
+  const BUSY = 'busy'
+  const TONE = 'tone'
+  const ATTENDEES = 'attendees'
+  const FIELDS = array (
+  0 => 'title',
+  1 => 'time',
+  2 => 'location',
+  3 => 'description',
+  4 => 'busy',
+  5 => 'tone',
+  6 => 'attendees',
+)
+  const NAME = '/^[a-z][a-z0-9_]{0,31}$/'
+  $attendees: array
+  $properties: array
+  $title: string
+  $start: SchoolOs\ModuleApi\ExternalCalendar\EventTime
+  $end: SchoolOs\ModuleApi\ExternalCalendar\EventTime
+  $location: string
+  $description: string
+  $busy: bool
+  $tone: ?string
+  $owner: ?string
+  $key: ?string
+  $id: ?string
+  $version: ?string
+  $status: string
+  $series: ?string
+  $originalStart: ?SchoolOs\ModuleApi\ExternalCalendar\EventTime
+  $recurrence: ?SchoolOs\ModuleApi\ExternalCalendar\EventRecurrence
+  __construct(string $title, SchoolOs\ModuleApi\ExternalCalendar\EventTime $start, SchoolOs\ModuleApi\ExternalCalendar\EventTime $end, string $location = '', string $description = '', bool $busy = true, ?string $tone = NULL, array $attendees = array (), ?string $owner = NULL, ?string $key = NULL, array $properties = array (), ?string $id = NULL, ?string $version = NULL, string $status = 'confirmed', ?string $series = NULL, ?SchoolOs\ModuleApi\ExternalCalendar\EventTime $originalStart = NULL, ?SchoolOs\ModuleApi\ExternalCalendar\EventRecurrence $recurrence = NULL)
+  isManaged(): bool
+  isLive(): bool
+  with(array $changes): self
+  field(string $field): mixed
+  differences(self $other, array $fields = array (  0 => 'title',  1 => 'time',  2 => 'location',  3 => 'description',  4 => 'busy',  5 => 'tone',  6 => 'attendees',)): array
+  data(): array
+interface SchoolOs\ModuleApi\ExternalCalendar\CalendarProvider
+  const FUNCTION = 'core.calendar'
+  const VERSION = '1.0'
+  const PERSONAL = 'personal'
+  const ATTENDEES = 'attendees'
+  const NOTIFY = 'notify'
+  const VERSIONS = 'versions'
+  const CHANGES = 'changes'
+  const SERIES = 'series'
+  const CAPABILITIES = array (
+  0 => 'personal',
+  1 => 'attendees',
+  2 => 'notify',
+  3 => 'versions',
+  4 => 'changes',
+  5 => 'series',
+)
+  managed(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, string $owner, DateTimeImmutable $from, DateTimeImmutable $to): array
+  events(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, DateTimeImmutable $from, DateTimeImmutable $to): array
+  find(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, string $owner, string $key): ?SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent
+  create(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent $event, bool $notify): SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent
+  update(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent $event, array $fields, bool $notify): SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent
+  delete(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent $event): void
+  changes(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, ?string $cursor, DateTimeImmutable $from): SchoolOs\ModuleApi\ExternalCalendar\CalendarChanges
+  series(SchoolOs\ModuleApi\ExternalCalendar\CalendarRef $calendar, string $seriesId): ?SchoolOs\ModuleApi\ExternalCalendar\CalendarEvent
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\CalendarRef
+  const PERSONAL = 'personal'
+  const SHARED = 'shared'
+  const SHARED_ID = '/^[\\x21-\\x7E]{1,255}$/'
+  $kind: string
+  $id: string
+  static personal(string $account): self
+  static shared(string $calendar): self
+  key(): string
+  equals(self $other): bool
+final class SchoolOs\ModuleApi\ExternalCalendar\CalendarRefusal : RuntimeException, Stringable, Throwable
+  const CONFLICT = 'conflict'
+  const GONE = 'gone'
+  const FORBIDDEN = 'forbidden'
+  const CURSOR_EXPIRED = 'cursor_expired'
+  const UNSUPPORTED = 'unsupported'
+  const REASONS = array (
+  0 => 'conflict',
+  1 => 'gone',
+  2 => 'forbidden',
+  3 => 'cursor_expired',
+  4 => 'unsupported',
+)
+  $reason: string
+  __construct(string $reason, string $message = '')
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\EventRecurrence
+  $exceptions: array
+  $rule: string
+  __construct(string $rule, array $exceptions = array ())
+  data(): array
+final readonly class SchoolOs\ModuleApi\ExternalCalendar\EventTime
+  $date: ?string
+  $local: ?string
+  $zone: ?string
+  static allDay(string $date): self
+  static at(string $local, string $zone): self
+  static of(DateTimeImmutable $instant, string $zone): self
+  isAllDay(): bool
+  instant(string $zone = 'UTC'): DateTimeImmutable
+  equals(self $other): bool
+  data(): array
 interface SchoolOs\ModuleApi\Files\FileStore
   directory(): string
 final readonly class SchoolOs\ModuleApi\Files\UploadedFile
@@ -248,6 +461,108 @@ final readonly class SchoolOs\ModuleApi\Http\Route
   requires(string $right): self
   action(string $action): self
   neededRights(): array
+final readonly class SchoolOs\ModuleApi\Integration\AdapterStatus
+  $function: string
+  $instance: string
+  $provider: string
+  $reason: string
+  __construct(string $function, string $instance, string $provider, string $reason = '')
+  available(): bool
+  health(): string
+final class SchoolOs\ModuleApi\Integration\AdapterUnavailable : RuntimeException, Stringable, Throwable
+  const UNBOUND = 'unbound'
+  const DISABLED = 'disabled'
+  const UNKNOWN_PROVIDER = 'unknown_provider'
+  const INCOMPATIBLE = 'incompatible'
+  const MISSING_CAPABILITY = 'missing_capability'
+  const HELD = 'held'
+  const FOREIGN = 'foreign'
+  $function: string
+  $instance: string
+  $reason: string
+  __construct(string $function, string $instance, string $reason, string $message)
+interface SchoolOs\ModuleApi\Integration\Adapters
+  const DEFAULT = 'default'
+  adapter(string $function, string $port, string $instance = 'default', array $needs = array ()): object
+  status(string $function, string $instance = 'default', array $needs = array ()): SchoolOs\ModuleApi\Integration\AdapterStatus
+final class SchoolOs\ModuleApi\Integration\Compatibility
+  static problems(SchoolOs\ModuleApi\Integration\IntegrationFunction $function, SchoolOs\ModuleApi\Integration\IntegrationAdapter $adapter): array
+  static missing(SchoolOs\ModuleApi\Integration\IntegrationAdapter $adapter, array $needs): array
+final readonly class SchoolOs\ModuleApi\Integration\ExternalId
+  const SOURCE = '/^[a-z][a-z0-9_]{0,39}$/'
+  const VALUE = '/^[\\x21-\\x7E]{1,128}$/'
+  $source: string
+  $value: string
+  __construct(string $source, string $value)
+  key(): string
+final readonly class SchoolOs\ModuleApi\Integration\Freshness
+  const FRESH = 'fresh'
+  const STALE = 'stale'
+  const UNKNOWN = 'unknown'
+  $lastSuccess: ?DateTimeImmutable
+  $maxAge: int
+  __construct(?DateTimeImmutable $lastSuccess, int $maxAge)
+  state(DateTimeImmutable $now): string
+interface SchoolOs\ModuleApi\Integration\InboundHandler
+  receive(SchoolOs\ModuleApi\Integration\InboundMessage $message): SchoolOs\ModuleApi\Integration\Outcome
+final readonly class SchoolOs\ModuleApi\Integration\InboundMessage
+  $id: SchoolOs\ModuleApi\Integration\ExternalId
+  $occurredAt: DateTimeImmutable
+  $data: array
+  __construct(SchoolOs\ModuleApi\Integration\ExternalId $id, DateTimeImmutable $occurredAt, array $data)
+final readonly class SchoolOs\ModuleApi\Integration\IntegrationAdapter
+  $capabilities: array
+  $provider: string
+  $function: string
+  $version: string
+  $adapter: string
+  __construct(string $provider, string $function, string $version, string $adapter, array $capabilities = array ())
+  owner(): string
+final readonly class SchoolOs\ModuleApi\Integration\IntegrationFunction
+  const ID = '/^[a-z][a-z0-9_]{1,39}\\.[a-z][a-z0-9_]{1,59}$/'
+  const CAPABILITY = '/^[a-z][a-z0-9_]{0,39}$/'
+  const VERSION = '/^(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})$/'
+  $capabilities: array
+  $id: string
+  $version: string
+  $port: string
+  $inbound: ?string
+  $description: string
+  __construct(string $id, string $version, string $port, array $capabilities = array (), ?string $inbound = NULL, string $description = '')
+  owner(): string
+  major(): int
+  minor(): int
+  static version(string $version, string $of): array
+  static capabilities(array $capabilities, string $of): array
+final class SchoolOs\ModuleApi\Integration\OutboundFailure : RuntimeException, Stringable, Throwable
+  $outcome: SchoolOs\ModuleApi\Integration\Outcome
+  __construct(SchoolOs\ModuleApi\Integration\Outcome $outcome)
+interface SchoolOs\ModuleApi\Integration\OutboundHttp
+  send(string $function, string $instance, string $method, string $url, array $headers = array (), string $body = ''): Psr\Http\Message\ResponseInterface
+final readonly class SchoolOs\ModuleApi\Integration\Outcome
+  const ACCEPTED = 'accepted'
+  const DUPLICATE = 'duplicate'
+  const TRANSIENT = 'transient'
+  const PERMANENT = 'permanent'
+  const UNCERTAIN = 'uncertain'
+  $kind: string
+  $reason: string
+  $id: ?SchoolOs\ModuleApi\Integration\ExternalId
+  $retryAfter: ?int
+  static accepted(?SchoolOs\ModuleApi\Integration\ExternalId $id = NULL): self
+  static duplicate(?SchoolOs\ModuleApi\Integration\ExternalId $id = NULL): self
+  static transient(string $reason, ?int $retryAfter = NULL, ?SchoolOs\ModuleApi\Integration\ExternalId $id = NULL): self
+  static permanent(string $reason, ?SchoolOs\ModuleApi\Integration\ExternalId $id = NULL): self
+  static uncertain(string $reason, ?SchoolOs\ModuleApi\Integration\ExternalId $id = NULL): self
+  acknowledged(): bool
+  retryable(): bool
+  for(SchoolOs\ModuleApi\Integration\ExternalId $id): self
+final readonly class SchoolOs\ModuleApi\Integration\RetryPolicy
+  $attempts: int
+  $baseDelay: int
+  $maxDelay: int
+  __construct(int $attempts = 3, int $baseDelay = 5, int $maxDelay = 300)
+  delay(SchoolOs\ModuleApi\Integration\Outcome $outcome, int $attempt): ?int
 final class SchoolOs\ModuleApi\InvalidInput : DomainException, Throwable, Stringable
 final class SchoolOs\ModuleApi\InvalidRegistration : InvalidArgumentException, Throwable, Stringable
 final readonly class SchoolOs\ModuleApi\Job\Job
@@ -257,9 +572,20 @@ final readonly class SchoolOs\ModuleApi\Job\Job
   $handler: string
   $dataLifecycle: bool
   $before: string
-  __construct(string $name, string $cron, string $description, string $handler, bool $dataLifecycle = false, string $before = '')
+  $policy: ?SchoolOs\ModuleApi\Job\JobPolicy
+  __construct(string $name, string $cron, string $description, string $handler, bool $dataLifecycle = false, string $before = '', ?SchoolOs\ModuleApi\Job\JobPolicy $policy = NULL)
 interface SchoolOs\ModuleApi\Job\JobHandler
   run(DateTimeImmutable $now): ?string
+final readonly class SchoolOs\ModuleApi\Job\JobPolicy
+  const NORMAL = 'normal'
+  const CRITICAL = 'critical'
+  const RERUN = 'rerun'
+  const NONE = 'none'
+  $importance: string
+  $maxRuntimeSeconds: int
+  $lateToleranceSeconds: int
+  $retry: string
+  __construct(string $importance = 'normal', int $maxRuntimeSeconds = 900, int $lateToleranceSeconds = 300, string $retry = 'rerun')
 final readonly class SchoolOs\ModuleApi\Kiosk\CodeCheck
   $ok: bool
   $subject: string
@@ -579,6 +905,36 @@ interface SchoolOs\ModuleApi\Portal\VisitorSession
   firstTime(string $mark): bool
   clientAddress(): string
   query(string $name): string
+final readonly class SchoolOs\ModuleApi\Printing\PrintCounterReading
+  const MAX = 2147483647
+  $person: string
+  $email: string
+  $printBw: int
+  $printColor: int
+  $copyBw: ?int
+  $copyColor: ?int
+  $scan: ?int
+  __construct(string $person, string $email, int $printBw, int $printColor, ?int $copyBw = NULL, ?int $copyColor = NULL, ?int $scan = NULL)
+  data(): array
+final readonly class SchoolOs\ModuleApi\Printing\PrintCounterSnapshot
+  const DEVICE = '/^[0-9A-Za-z._:-]{1,40}$/'
+  const UNIT = 'pages'
+  const MAX_USERS = 1000
+  $readings: array
+  $id: string
+  $device: string
+  $model: string
+  $capturedAt: DateTimeImmutable
+  $full: bool
+  $day: ?DateTimeImmutable
+  __construct(string $id, string $device, string $model, DateTimeImmutable $capturedAt, bool $full, array $readings, ?DateTimeImmutable $day = NULL)
+  data(): array
+interface SchoolOs\ModuleApi\Printing\PrintersSource
+  const FUNCTION = 'core.printers'
+  const VERSION = '1.0'
+  const COPY = 'copy'
+  const SCAN = 'scan'
+  snapshots(): array
 interface SchoolOs\ModuleApi\Registrar
   mainModule(SchoolOs\ModuleApi\Menu\MainModule $mainModule): void
   route(SchoolOs\ModuleApi\Http\Route $route): void
@@ -619,6 +975,8 @@ interface SchoolOs\ModuleApi\Registrar
   parentReference(SchoolOs\ModuleApi\Data\Reference $reference): void
   parentDeleteBlocker(SchoolOs\ModuleApi\Data\ParentDeleteBlocker $blocker): void
   yearEndStep(string $step): void
+  integrationFunction(SchoolOs\ModuleApi\Integration\IntegrationFunction $function): void
+  integrationAdapter(SchoolOs\ModuleApi\Integration\IntegrationAdapter $adapter): void
 final readonly class SchoolOs\ModuleApi\Rooms\BookableRoom
   $id: int
   $name: string
@@ -937,3 +1295,66 @@ interface SchoolOs\ModuleApi\View\View
   userPicker(string $name, array $users, array $selected): string
   roomPicker(string $name, string $id, string $value, bool $disabled = false, string $label = 'Terem', bool $allowNew = true): string
   locationPicker(SchoolOs\ModuleApi\View\LocationPicker $picker): string
+  themeAttributes(): string
+  themeHead(): string
+final class SchoolOs\ModuleApi\Wifi\WeekWindows
+  const WEEK = 10080
+  const MAX = 200
+  static normalise(array $windows): array
+interface SchoolOs\ModuleApi\Wifi\WifiControl
+  const FUNCTION = 'core.wifi'
+  const VERSION = '1.0'
+  const SCHEDULE = 'schedule'
+  const ON_AIR = 'on_air'
+  const PASSWORDS = 'passwords'
+  report(): SchoolOs\ModuleApi\Wifi\WifiReport
+  apply(SchoolOs\ModuleApi\Wifi\WifiDesiredState $desired): SchoolOs\ModuleApi\Wifi\WifiReport
+  password(string $network): ?string
+final readonly class SchoolOs\ModuleApi\Wifi\WifiDesiredNetwork
+  $windows: array
+  $id: string
+  $on: bool
+  $until: ?DateTimeImmutable
+  __construct(string $id, bool $on, array $windows, ?DateTimeImmutable $until = NULL)
+  data(): array
+final readonly class SchoolOs\ModuleApi\Wifi\WifiDesiredState
+  $networks: array
+  $generation: int
+  $computedAt: DateTimeImmutable
+  $validUntil: DateTimeImmutable
+  $timezone: string
+  __construct(int $generation, DateTimeImmutable $computedAt, DateTimeImmutable $validUntil, string $timezone, array $networks)
+  valid(DateTimeImmutable $at): bool
+  data(): array
+final readonly class SchoolOs\ModuleApi\Wifi\WifiNetwork
+  const ROOM = 'room'
+  const GUEST = 'guest'
+  const OTHER = 'other'
+  const ID = '/^[\\x21-\\x7E]{1,64}$/'
+  $windows: ?array
+  $id: string
+  $name: string
+  $role: string
+  $room: string
+  $enabled: ?bool
+  $onAir: ?bool
+  $appliedGeneration: ?int
+  $override: ?SchoolOs\ModuleApi\Wifi\WifiOverride
+  __construct(string $id, string $name, string $role, string $room = '', ?bool $enabled = NULL, ?array $windows = NULL, ?bool $onAir = NULL, ?int $appliedGeneration = NULL, ?SchoolOs\ModuleApi\Wifi\WifiOverride $override = NULL)
+  data(): array
+final readonly class SchoolOs\ModuleApi\Wifi\WifiOverride
+  const TEMPORARY = 'temporary'
+  const DURABLE = 'durable'
+  $kind: string
+  $until: ?DateTimeImmutable
+  __construct(string $kind, ?DateTimeImmutable $until = NULL)
+  holds(DateTimeImmutable $at): bool
+  data(): array
+final readonly class SchoolOs\ModuleApi\Wifi\WifiReport
+  const MAX_NETWORKS = 500
+  $networks: array
+  $id: string
+  $observedAt: DateTimeImmutable
+  $complete: bool
+  __construct(string $id, DateTimeImmutable $observedAt, bool $complete, array $networks)
+  data(): array

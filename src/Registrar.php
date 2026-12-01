@@ -13,6 +13,8 @@ use SchoolOs\ModuleApi\Data\Reference;
 use SchoolOs\ModuleApi\Data\StudentData;
 use SchoolOs\ModuleApi\Data\YearEndStep;
 use SchoolOs\ModuleApi\Http\Route;
+use SchoolOs\ModuleApi\Integration\IntegrationAdapter;
+use SchoolOs\ModuleApi\Integration\IntegrationFunction;
 use SchoolOs\ModuleApi\Job\Job;
 use SchoolOs\ModuleApi\Kiosk\Kiosk;
 use SchoolOs\ModuleApi\Menu\MainModule;
@@ -223,4 +225,19 @@ interface Registrar
      * @param class-string<YearEndStep> $step
      */
     public function yearEndStep(string $step): void;
+
+    /**
+     * A function of the integration contract the module owns (D-24): its id starts with the module's name, its port and
+     * its handler of pushed messages are the module's. The installation binds its instances to adapters in its settings
+     * (`adapters.<module>.<function>.<instance>`); the module reaches them through
+     * {@see \SchoolOs\ModuleApi\Integration\Adapters}.
+     */
+    public function integrationFunction(IntegrationFunction $function): void;
+
+    /**
+     * An in-process adapter of a function, the module's or another's (D-24): its provider id starts with the module's
+     * name, its class implements the function's port and is built in the module's own container. Registering it binds
+     * nothing: the installation names it in its settings.
+     */
+    public function integrationAdapter(IntegrationAdapter $adapter): void;
 }
