@@ -30,8 +30,9 @@ final class ExternalCalendarTest extends TestCase
     {
         $function = new IntegrationFunction(CalendarProvider::FUNCTION, CalendarProvider::VERSION, CalendarProvider::class, CalendarProvider::CAPABILITIES);
         $adapter = new IntegrationAdapter('sample_vendor.calendar', CalendarProvider::FUNCTION, '1.0', SampleCalendarProvider::class, []);
-        $this->assertSame([], Compatibility::problems($function, $adapter));
+        $this->assertSame([], Compatibility::problems($function, $adapter), 'a 1.0 adapter fits the 1.1 function');
         $this->assertSame(['personal', 'notify'], Compatibility::missing($adapter, [CalendarProvider::PERSONAL, CalendarProvider::NOTIFY]));
+        $this->assertSame(['bound'], Compatibility::missing($adapter, [CalendarProvider::BOUND]), 'the bound events only with the 1.1 capability');
     }
 
     public function testTimesKeepTheirWallTimeAndZone(): void

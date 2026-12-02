@@ -4,6 +4,16 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.3.0 (2026-12-02)
+
+- `core.calendar` 1.1 (#1948): the optional capability `bound` (`ExternalCalendar\CalendarProvider::BOUND`) and its
+  interface `ExternalCalendar\BoundEvents`, which a provider declaring it implements beside `CalendarProvider`: the events
+  the host bound to its own records itself (an event made in the calendar and taken over by an import), read, written,
+  deleted by the id the host names (`bound()`, `writeBound()`, `deleteBound()`), and a series' occurrences, the cancelled
+  ones too (`occurrences()`). The provider writes only the event named, and every other rule of the port holds.
+  `CalendarProvider::VERSION` is `1.1`; a 1.0 adapter still fits (it lacks the capability). The test kit's
+  `FakeCalendarProvider` and `CalendarConformance` from `school-os/module-testkit` 2.3.0.
+
 ## 2.2.0 (2026-12-02)
 
 - The port of the core function `core.directory` 1.0 (#1942), vendor-neutral, in-process only:

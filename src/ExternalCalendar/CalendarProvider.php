@@ -31,6 +31,8 @@ use DateTimeImmutable;
  * - a call that got no answer is an {@see \SchoolOs\ModuleApi\Integration\OutboundFailure}: `transient` (nothing
  *   happened), `permanent`, or `uncertain` (it may have happened: the host reads it back before anything else);
  * - a call of a capability it does not offer is {@see CalendarRefusal::UNSUPPORTED}.
+ *
+ * The one exception is the capability {@see BOUND} (1.1): the events the host bound by their ids ({@see BoundEvents}).
  */
 interface CalendarProvider
 {
@@ -38,7 +40,7 @@ interface CalendarProvider
     public const FUNCTION = 'core.calendar';
 
     /** The contract's version: what can break an adapter is a new major. */
-    public const VERSION = '1.0';
+    public const VERSION = '1.1';
 
     /** The optional capability: a person's own calendar ({@see CalendarRef::personal()}), written in their name. */
     public const PERSONAL = 'personal';
@@ -58,8 +60,11 @@ interface CalendarProvider
     /** The optional capability: a recurring series read as one event with its rule ({@see series()}). */
     public const SERIES = 'series';
 
+    /** The optional capability (1.1): the events the host bound by their ids, read and written as named ({@see BoundEvents}). */
+    public const BOUND = 'bound';
+
     /** Every capability of the function, in this order. */
-    public const CAPABILITIES = [self::PERSONAL, self::ATTENDEES, self::NOTIFY, self::VERSIONS, self::CHANGES, self::SERIES];
+    public const CAPABILITIES = [self::PERSONAL, self::ATTENDEES, self::NOTIFY, self::VERSIONS, self::CHANGES, self::SERIES, self::BOUND];
 
     /**
      * The owner's live managed events touching `[$from, $to)`, a recurring one by its occurrences.
