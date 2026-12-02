@@ -19,7 +19,7 @@ interface BoundEvents
      * The event at the id as it is stored: a cancelled one too, a moved one {@see CalendarEvent::MOVED}, an occurrence of a
      * series naming the series and its original start (also when the calendar keeps no more of it); null: none.
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function bound(CalendarRef $calendar, string $id): ?CalendarEvent;
 
@@ -30,14 +30,14 @@ interface BoundEvents
      * {@see CalendarProvider::NOTIFY} and `$notify`. Gives it back as stored.
      *
      * @param list<string> $fields
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function writeBound(CalendarRef $calendar, CalendarEvent $event, array $fields, bool $notify): CalendarEvent;
 
     /**
      * Deletes the event at its id, without notifying anyone. An event already gone is no fault.
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function deleteBound(CalendarRef $calendar, CalendarEvent $event): void;
 
@@ -46,7 +46,7 @@ interface BoundEvents
      * cut, or a count of occurrences used up); none: [].
      *
      * @return list<CalendarEvent>
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function occurrences(CalendarRef $calendar, string $seriesId): array;
 }

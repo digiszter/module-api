@@ -4,6 +4,12 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.3.1 (2026-12-02)
+
+- `ExternalCalendar\CalendarProvider` and `ExternalCalendar\BoundEvents`: every call that reaches the calendar also names
+  `Integration\OutboundFailure` in its `@throws`, the failure of the adapter's outbound call. Docblocks only, no
+  signature changes.
+
 ## 2.3.0 (2026-12-02)
 
 - `core.calendar` 1.1 (#1948): the optional capability `bound` (`ExternalCalendar\CalendarProvider::BOUND`) and its

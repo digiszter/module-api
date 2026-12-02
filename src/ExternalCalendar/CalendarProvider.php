@@ -88,7 +88,7 @@ interface CalendarProvider
      * Stores a managed event (its owner and key set, its id and version ignored) and gives it back with its id and
      * version. Idempotent per calendar, owner and key (see the class).
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function create(CalendarRef $calendar, CalendarEvent $event, bool $notify): CalendarEvent;
 
@@ -98,7 +98,7 @@ interface CalendarProvider
      * added there survives). Gives it back as stored.
      *
      * @param list<string> $fields
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function update(CalendarRef $calendar, CalendarEvent $event, array $fields, bool $notify): CalendarEvent;
 
@@ -106,7 +106,7 @@ interface CalendarProvider
      * Deletes a managed event found before (its id, owner, key, version), without notifying anyone. An event already
      * gone is no fault.
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function delete(CalendarRef $calendar, CalendarEvent $event): void;
 
@@ -115,7 +115,7 @@ interface CalendarProvider
      * cursor after them. Without a cursor: every live event from `$from` on, and the first cursor. An expired cursor is
      * {@see CalendarRefusal::CURSOR_EXPIRED}: the host starts again without one.
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function changes(CalendarRef $calendar, ?string $cursor, DateTimeImmutable $from): CalendarChanges;
 
@@ -123,7 +123,7 @@ interface CalendarProvider
      * With {@see SERIES}: a recurring series as one event, its rule and its removed occurrences in
      * {@see CalendarEvent::$recurrence} (null: no such series).
      *
-     * @throws CalendarRefusal
+     * @throws CalendarRefusal|\SchoolOs\ModuleApi\Integration\OutboundFailure
      */
     public function series(CalendarRef $calendar, string $seriesId): ?CalendarEvent;
 }
