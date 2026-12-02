@@ -10,7 +10,8 @@ namespace SchoolOs\ModuleApi\Integration;
  * to another one. A missing, switched-off or incompatible adapter, one without a needed capability, or one the restore
  * mode holds is refused ({@see AdapterUnavailable}): only that function stops, nothing else.
  *
- * A module asks for its own functions only (and for the core's, whose ports are in this API).
+ * A module asks for its own functions only, and for a core function the core offers to every module (one of public,
+ * read-only data, e.g. `core.website_feed`); the core's other functions are the core's own.
  */
 interface Adapters
 {
@@ -18,7 +19,8 @@ interface Adapters
     public const DEFAULT = 'default';
 
     /**
-     * The adapter bound to the function's instance, built by the host in its own module's container.
+     * The adapter bound to the function's instance, built by the host in its own module's container with that instance
+     * bound ({@see BoundInstance}): an adapter serving several instances knows which one it serves.
      *
      * @template T of object
      * @param class-string<T> $port the function's port

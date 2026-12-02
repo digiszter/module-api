@@ -385,6 +385,92 @@ final readonly class SchoolOs\ModuleApi\ExternalCalendar\EventTime
   instant(string $zone = 'UTC'): DateTimeImmutable
   equals(self $other): bool
   data(): array
+final readonly class SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  const ID = '/^[\\x21-\\x7E]{1,255}$/'
+  $address: string
+  $aliases: array
+  $id: string
+  $givenName: string
+  $familyName: string
+  $displayName: string
+  $suspended: bool
+  $admin: bool
+  $guest: bool
+  $created: ?DateTimeImmutable
+  __construct(string $id, string $address, string $givenName = '', string $familyName = '', string $displayName = '', array $aliases = array (), bool $suspended = false, bool $admin = false, bool $guest = false, ?DateTimeImmutable $created = NULL)
+  addresses(): array
+  name(): string
+final class SchoolOs\ModuleApi\ExternalDirectory\DirectoryAddress
+  static normalise(string $address, string $what = 'A címtár címe'): string
+  static domain(string $address): string
+final readonly class SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup
+  $address: string
+  $aliases: array
+  $name: string
+  $description: string
+  $id: ?string
+  $externalMembers: ?bool
+  __construct(string $address, string $name = '', string $description = '', array $aliases = array (), ?string $id = NULL, ?bool $externalMembers = NULL)
+final readonly class SchoolOs\ModuleApi\ExternalDirectory\DirectoryMember
+  const ACCOUNT = 'account'
+  const GROUP = 'group'
+  const EXTERNAL = 'external'
+  $address: string
+  $kind: string
+  $id: ?string
+  $guest: bool
+  __construct(string $address, string $kind = 'account', ?string $id = NULL, bool $guest = false)
+interface SchoolOs\ModuleApi\ExternalDirectory\DirectoryProvider
+  const FUNCTION = 'core.directory'
+  const VERSION = '1.0'
+  const SEARCH = 'search'
+  const ACCOUNTS = 'accounts'
+  const CREDENTIALS = 'credentials'
+  const DELETE = 'delete'
+  const GROUPS = 'groups'
+  const GROUP_WRITE = 'group_write'
+  const CAPABILITIES = array (
+  0 => 'search',
+  1 => 'accounts',
+  2 => 'credentials',
+  3 => 'delete',
+  4 => 'groups',
+  5 => 'group_write',
+)
+  account(string $address): ?SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  accountById(string $id): ?SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  search(string $text, int $limit): array
+  create(SchoolOs\ModuleApi\ExternalDirectory\NewAccount $account, string $password): SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  suspend(SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount $account): SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  reactivate(SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount $account): SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount
+  resetPassword(SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount $account, string $password, bool $changeAtNextLogin = true): void
+  delete(SchoolOs\ModuleApi\ExternalDirectory\DirectoryAccount $account): void
+  group(string $address): ?SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup
+  members(SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup $group): array
+  createGroup(SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup $group): SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup
+  updateGroup(SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup $group): SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup
+  addMember(SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup $group, string $address): bool
+  removeMember(SchoolOs\ModuleApi\ExternalDirectory\DirectoryGroup $group, string $address): bool
+final class SchoolOs\ModuleApi\ExternalDirectory\DirectoryRefusal : RuntimeException, Stringable, Throwable
+  const EXISTS = 'exists'
+  const GONE = 'gone'
+  const FORBIDDEN = 'forbidden'
+  const PROTECTED = 'protected'
+  const UNSUPPORTED = 'unsupported'
+  const REASONS = array (
+  0 => 'exists',
+  1 => 'gone',
+  2 => 'forbidden',
+  3 => 'protected',
+  4 => 'unsupported',
+)
+  $reason: string
+  __construct(string $reason, string $message = '')
+final readonly class SchoolOs\ModuleApi\ExternalDirectory\NewAccount
+  $address: string
+  $familyName: string
+  $givenName: string
+  __construct(string $address, string $familyName, string $givenName)
 interface SchoolOs\ModuleApi\Files\FileStore
   directory(): string
 final readonly class SchoolOs\ModuleApi\Files\UploadedFile
@@ -485,6 +571,10 @@ interface SchoolOs\ModuleApi\Integration\Adapters
   const DEFAULT = 'default'
   adapter(string $function, string $port, string $instance = 'default', array $needs = array ()): object
   status(string $function, string $instance = 'default', array $needs = array ()): SchoolOs\ModuleApi\Integration\AdapterStatus
+final readonly class SchoolOs\ModuleApi\Integration\BoundInstance
+  $function: string
+  $instance: string
+  __construct(string $function, string $instance)
 final class SchoolOs\ModuleApi\Integration\Compatibility
   static problems(SchoolOs\ModuleApi\Integration\IntegrationFunction $function, SchoolOs\ModuleApi\Integration\IntegrationAdapter $adapter): array
   static missing(SchoolOs\ModuleApi\Integration\IntegrationAdapter $adapter, array $needs): array
@@ -1297,6 +1387,36 @@ interface SchoolOs\ModuleApi\View\View
   locationPicker(SchoolOs\ModuleApi\View\LocationPicker $picker): string
   themeAttributes(): string
   themeHead(): string
+final readonly class SchoolOs\ModuleApi\Website\Poster
+  const KEY = '/^[\\x21-\\x7E]{1,120}$/'
+  const FINGERPRINT = '/^[\\x21-\\x7E]{1,32}$/'
+  $key: string
+  $title: string
+  $image: string
+  $fingerprint: string
+  $from: string
+  $until: string
+  __construct(string $key, string $title, string $image, string $fingerprint, string $from, string $until)
+final readonly class SchoolOs\ModuleApi\Website\PosterImage
+  const MAX_BYTES = 8388608
+  const TYPES = array (
+  0 => 'image/jpeg',
+  1 => 'image/png',
+)
+  $bytes: string
+  $type: string
+  __construct(string $bytes, string $type)
+  static sniff(string $bytes): string
+final readonly class SchoolOs\ModuleApi\Website\PosterList
+  const MAX_POSTERS = 500
+  $posters: array
+  $complete: bool
+  __construct(array $posters, bool $complete = true)
+interface SchoolOs\ModuleApi\Website\WebsiteFeedSource
+  const FUNCTION = 'core.website_feed'
+  const VERSION = '1.0'
+  posters(): SchoolOs\ModuleApi\Website\PosterList
+  image(SchoolOs\ModuleApi\Website\Poster $poster): SchoolOs\ModuleApi\Website\PosterImage
 final class SchoolOs\ModuleApi\Wifi\WeekWindows
   const WEEK = 10080
   const MAX = 200

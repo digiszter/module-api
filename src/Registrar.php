@@ -236,8 +236,9 @@ interface Registrar
 
     /**
      * An in-process adapter of a function, the module's or another's (D-24): its provider id starts with the module's
-     * name, its class implements the function's port and is built in the module's own container. Registering it binds
-     * nothing: the installation names it in its settings.
+     * name, its class implements the function's port and is built in the module's own container, for each call with the
+     * called instance bound ({@see \SchoolOs\ModuleApi\Integration\BoundInstance}). Registering it binds nothing: the
+     * installation names it in its settings.
      */
     public function integrationAdapter(IntegrationAdapter $adapter): void;
 }

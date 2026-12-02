@@ -28,7 +28,7 @@ final class AdapterUnavailable extends \RuntimeException
     /** The restore mode holds it until its reopen (#1869). */
     public const HELD = 'held';
 
-    /** The function is no function of the asking module (nor the core's), or the port named is not its port. */
+    /** The function is no function of the asking module (nor a core function offered to every module), or the port named is not its port. */
     public const FOREIGN = 'foreign';
 
     public function __construct(

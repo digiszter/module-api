@@ -4,6 +4,35 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.2.0 (2026-12-02)
+
+- The port of the core function `core.directory` 1.0 (#1942), vendor-neutral, in-process only:
+  `ExternalDirectory\DirectoryProvider` (its id, version and the optional `search`, `accounts`, `credentials`, `delete`,
+  `groups` and `group_write` capabilities; an account by its address or its stable id, a search, a create that never
+  takes over, suspend and reactivate, a password, a delete, a group and its direct members, a group's create and change,
+  a member's add and remove; every write by the id it was read with) with its value objects
+  `ExternalDirectory\DirectoryAccount` (the stable id, the addresses, the name, suspended, administrator, guest),
+  `ExternalDirectory\NewAccount`, `ExternalDirectory\DirectoryGroup`, `ExternalDirectory\DirectoryMember` (an account, a
+  group or an outside address), `ExternalDirectory\DirectoryAddress` (the address rule) and
+  `ExternalDirectory\DirectoryRefusal` (exists, gone, forbidden, protected, unsupported). The test kit's
+  `FakeDirectoryProvider` and `DirectoryConformance` from `school-os/module-testkit` 2.2.0.
+- The port of the core function `core.website_feed` 1.0 (#1943), vendor-neutral, in-process only, read-only:
+  `Website\WebsiteFeedSource` (the posters the website publishes, and a poster's image) with its value objects
+  `Website\Poster` (a stable key, a title, the image's reference, a fingerprint that changes with the image, the first
+  and the last day), `Website\PosterList` (at most 500 posters, unique keys; `complete` false when the adapter left out
+  entries it could not read) and `Website\PosterImage` (JPEG or PNG, its signature checked, at most 8 MiB, the host's
+  limit of a `core.website_feed` binding's outbound answer: a poster is a full portrait picture). The test kit's `FakeWebsiteFeed` and `WebsiteFeedConformance` from
+  `school-os/module-testkit` 2.2.0.
+- `Integration\Adapters`: a module may also ask for a core function the core offers to every module (one of public,
+  read-only data, such as `core.website_feed`); the core's other functions stay `foreign` to a module.
+- `Integration\BoundInstance` (#1948): the function instance an in-process adapter is built for. The host builds the
+  adapter for each `Adapters::adapter()` call in its module's container with the called instance bound, so an adapter
+  taking it in its constructor serves that instance and sends under it (`OutboundHttp::send()`): one installed adapter
+  serves several instances, each with its own binding, without a setting naming the instance. An adapter that does not
+  take it is unchanged.
+- `Integration\OutboundHttp` documents the host's header placeholders (#1948): `{credential}`, and with a binding's
+  `auth` block the token exchange's `{token}` and `{token:<account>}`. The host's behaviour is unchanged.
+
 ## 2.1.0 (2026-12-01)
 
 - `Job\JobPolicy` and `Job::$policy` (D-23, #1872): how the host supervises a scheduled job — its importance
