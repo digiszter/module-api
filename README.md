@@ -79,24 +79,13 @@ tag; inside the School OS repository the host pins it in its path repository (`o
 `composer.json`, tests and static analysis (`composer install && vendor/bin/phpunit && vendor/bin/phpstan analyse -c
 phpstan.neon.dist`) need nothing of the host.
 
-A release, in the School OS repository's pull request that closes it:
-
-1. every change of the surface is in `api.txt` (`php bin/snapshot.php > api.txt`) and has its line in `CHANGELOG.md`,
-   under the version's heading, `## X.Y.Z (unreleased)` while it is open;
-2. the heading gets the release date instead (`## X.Y.Z (YYYY-MM-DD)`); a dated version is closed: a later change goes
-   under a new heading, never into a released one;
-3. the host's path repository names the same version (the root `composer.json`, `options.versions`; the contract test
-   compares it with the first heading), and `school-os/module-testkit` gets a version of the same major with its own
-   dated heading;
-4. after the merge, a commit of `main` is exported (`php tools/package-export/export.php export --commit SHA --out DIR
-   --release --base RELEASE-REPOSITORIES [--component C --version X.Y.Z]`, or the „Module API package export” workflow;
-   `--base` continues the release repositories' `main`, `--component` releases one package while the other may be
-   open): both packages' release repositories (one commit per
-   release, its message naming the source commit and tree; a tag `X.Y.Z` without `v`, as the host reads the installed
-   version), their Composer archives, the manifests and `SHA256SUMS`, then the release trial on exactly that export
-   (`tools/modules/package-release-trial.sh --exports DIR`). The same export is published (`export.php publish`: never
-   with force, a tag is never moved) and signed by the release pipeline (#1858) behind the release gate, whose tags in
-   this repository are `module-api/vX.Y.Z` and `module-testkit/vX.Y.Z` (docs/sos/RELEASE.md).
-
-The export takes only the directory's tracked files, `composer.json` without `repositories`; a release repository is
-never edited by hand. The source and the licence: `NOTICE`.
+A release is made by the School OS repository's automation, never by hand. The change is committed with its
+Conventional Commits type (`fix`, `feat`, `!` for a breaking one), then `tools/package-export/prepare.sh` in the same pull
+request writes what follows from it: the surface's snapshot (`api.txt`), the next version and its `CHANGELOG.md` section
+(dated, with the fingerprint of the files the release ships), and every copy of the version the host needs (its path
+repositories' `options.versions`, `composer.lock`). A file of the package that changed without a release, or a change of
+the surface whose commits do not say it (a removal without `!`, an addition without `feat`), fails the pull request's
+check. After the merge the version is exported (`tools/package-export`: one commit per release in the release
+repository, a tag `X.Y.Z` without `v`, as the host reads the installed version; the Composer archive, the manifest and
+`SHA256SUMS`), tried (`tools/modules/package-release-trial.sh`) and published, never with force, a tag never moved, a
+published version never changed.
