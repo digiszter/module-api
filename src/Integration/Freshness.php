@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Integration;
 
 /**
- * How fresh a function's data from its outside system is (D-24, D-23): its last successful exchange and how old it may
+ * How fresh a function's data from its outside system is: its last successful exchange and how old it may
  * grow. `unknown` (never succeeded) is not healthy; a module keeps its own last success, the host keeps no health store.
  */
 final readonly class Freshness

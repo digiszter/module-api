@@ -13,7 +13,7 @@ use SchoolOs\ModuleApi\Auth\PositionType;
 use SchoolOs\ModuleApi\InvalidRegistration;
 use SchoolOs\ModuleApi\Registrar;
 
-/** The permission contract's value objects (D-26): a bundle, a right's declaration, a position type, without a host. */
+/** The permission contract's value objects: a bundle, a right's declaration, a position type, without a host. */
 final class PermissionContractTest extends TestCase
 {
     public function testABundleAndAPositionTypeBelongToTheirModule(): void

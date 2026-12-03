@@ -65,7 +65,7 @@ final readonly class PrintCounterSnapshot
         $this->readings = array_values($list);
     }
 
-    /** @return array<string,mixed> the message's `data` (the 1.0 schema, docs/sos/print-counters/schema-1.0.json) */
+    /** @return array<string,mixed> the message's `data` (the integration contract's `print-counters/schema-1.0.json`) */
     public function data(): array
     {
         return ['device' => $this->device] + ($this->model === '' ? [] : ['model' => $this->model])

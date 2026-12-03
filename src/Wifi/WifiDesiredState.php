@@ -52,7 +52,7 @@ final readonly class WifiDesiredState
         return $at < $this->validUntil;
     }
 
-    /** @return array<string,mixed> the HTTPS form's document (docs/sos/wifi-control/desired-1.0.json, without its `version`) */
+    /** @return array<string,mixed> the HTTPS form's document (the integration contract's `wifi-control/desired-1.0.json`, without its `version`) */
     public function data(): array
     {
         return ['generation' => $this->generation, 'computed_at' => $this->computedAt->format(DATE_RFC3339),

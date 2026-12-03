@@ -74,7 +74,7 @@ final readonly class EntryEvent
         }
     }
 
-    /** @return array<string,mixed> the message's `data` (the 1.0 schema, docs/sos/entry-events/schema-1.0.json) */
+    /** @return array<string,mixed> the message's `data` (the integration contract's `entry-events/schema-1.0.json`) */
     public function data(): array
     {
         return ['type' => 'event'] + ($this->person === null ? [] : ['person' => $this->person])

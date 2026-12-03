@@ -9,7 +9,7 @@ use SchoolOs\ModuleApi\InvalidRegistration;
 /**
  * A manifest table whose row keeps a parent from being deleted ({@see \SchoolOs\ModuleApi\Registrar::parentDeleteBlocker()}):
  * the table holds a parent's id ({@see \SchoolOs\ModuleApi\Registrar::parentReference()}), the reason a refused deletion
- * names („Könyvfelajánlása van”), and the matter as a sentence names it („… kimaradt, mert <matter> van”).
+ * names (e.g. „Van nyitott kérése”), and the matter as a sentence names it („… kimaradt, mert <matter> van”).
  */
 final readonly class ParentDeleteBlocker
 {

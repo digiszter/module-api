@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Directory;
 /**
  * The host's matching of a typed person name to people (port), e.g. a sheet's teacher name to the staff: the names
  * compare by the installation's name key (case, accents, titles and hyphens do not count), and a shorter name matches a
- * longer one that holds it („Szabó Judit” → „dr. Kovácsné Szabó Judit”).
+ * longer one that holds it („Minta Anna” → „dr. Példáné Minta Anna”).
  */
 interface NameMatcher
 {

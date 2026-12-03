@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Website;
 
 /**
- * The port of the core function `core.website_feed` (D-24, #1943): what the school's own website publishes for the
+ * The port of the core function `core.website_feed`: what the school's own website publishes for the
  * school's other surfaces to show, read-only and vendor-neutral. In 1.0 that is the website's ready posters of its events
  * (a list with each poster's validity, and the poster's image), which the displays show. The host owns what happens with
  * them (which display sequence, what a dismissed poster is, when one goes down); the provider only reads the website and
  * translates its format. In-process only: a module's adapter (`Registrar::integrationAdapter()` with this function's id
  * and version), bound by the installation (`adapters.core.website_feed.default`), its calls only through
  * {@see \SchoolOs\ModuleApi\Integration\OutboundHttp} (the binding's https allowlist, timeout and size limit, no
- * redirects). Every module may ask for it (`Adapters::adapter()`): its data is public. The rules: docs/sos/WEBSITE-FEED.md.
+ * redirects). Every module may ask for it (`Adapters::adapter()`): its data is public.
  *
  * The provider's duties:
  * - a poster keeps its key ({@see Poster::$key}) as long as it is the same event's poster, and its fingerprint changes

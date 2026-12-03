@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Wifi;
 
 /**
- * The port of the core function `core.wifi` (D-24, #1940): the school's room networks switched on and off by the
+ * The port of the core function `core.wifi`: the school's room networks switched on and off by the
  * school's own plan, vendor-neutral. The host owns the plan (who asked for which room when), the adapter only brings
  * the designated networks to the desired state and reports what it sees; no vendor's names, ids or formats cross it.
  *
@@ -14,8 +14,8 @@ namespace SchoolOs\ModuleApi\Wifi;
  * handler, computes the desired state and calls {@see apply()}, whose report goes to the same handler. An outside
  * middleware on the school's LAN (the HTTPS form) does the same from its side, it always opens the connection:
  * `POST /api/integration/v1/core.wifi/<instance>` with a report as the message's `data` ({@see WifiReport::data()}), and
- * `GET` on the same path for the current desired state ({@see WifiDesiredState::data()}). The rules:
- * docs/sos/WIFI-CONTROL.md.
+ * `GET` on the same path for the current desired state ({@see WifiDesiredState::data()}). Its messages'
+ * schemas: the integration contract's `wifi-control/`.
  *
  * The adapter's duties: it changes only the networks the desired state lists (the host lists only room networks it was
  * told about, never a guest or another network) and only those its own installation allows; it applies no desired state

@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Integration;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * A bounded retry (D-24): at most `$attempts` tries in all, waiting `$baseDelay` seconds doubled after each try, never
+ * A bounded retry: at most `$attempts` tries in all, waiting `$baseDelay` seconds doubled after each try, never
  * more than `$maxDelay`. Only a transient outcome is tried again; a Retry-After is honoured (never sooner), and one
  * longer than `$maxDelay` ends the tries (the next run picks it up). An uncertain outcome is never tried again blindly.
  */

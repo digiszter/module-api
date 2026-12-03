@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Integration;
 
 /**
- * What became of one message or call (D-24):
+ * What became of one message or call:
  *
  * - `accepted`: durably committed (an acknowledgement is given only after the commit);
  * - `duplicate`: the same external id was committed before; nothing happened again (also an acknowledgement);

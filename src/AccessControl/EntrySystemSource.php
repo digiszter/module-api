@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\AccessControl;
 
 /**
- * The port of the core function `core.entry_system` (D-24, #1938): the door access system's passes and, as an optional
+ * The port of the core function `core.entry_system`: the door access system's passes and, as an optional
  * capability, its person directory, vendor-neutral. A module's in-process adapter implements it
  * (`Registrar::integrationAdapter()` with this function's id and version); the host's job asks the installation's bound
  * `default` instance for the events after its cursor and hands them to the same handler as an outside sender's HTTPS
  * push (`POST /api/integration/v1/core.entry_system/<instance>`, the message's `data` is {@see EntryEvent::data()} or
- * {@see EntryPeople::data()}). The rules: docs/sos/ENTRY-EVENTS.md.
+ * {@see EntryPeople::data()}). Its schema: the integration
+ * contract's `entry-events/`.
  */
 interface EntrySystemSource
 {

@@ -227,7 +227,7 @@ interface Registrar
     public function yearEndStep(string $step): void;
 
     /**
-     * A function of the integration contract the module owns (D-24): its id starts with the module's name, its port and
+     * A function of the integration contract the module owns: its id starts with the module's name, its port and
      * its handler of pushed messages are the module's. The installation binds its instances to adapters in its settings
      * (`adapters.<module>.<function>.<instance>`); the module reaches them through
      * {@see \SchoolOs\ModuleApi\Integration\Adapters}.
@@ -235,7 +235,7 @@ interface Registrar
     public function integrationFunction(IntegrationFunction $function): void;
 
     /**
-     * An in-process adapter of a function, the module's or another's (D-24): its provider id starts with the module's
+     * An in-process adapter of a function, the module's or another's: its provider id starts with the module's
      * name, its class implements the function's port and is built in the module's own container, for each call with the
      * called instance bound ({@see \SchoolOs\ModuleApi\Integration\BoundInstance}). Registering it binds nothing: the
      * installation names it in its settings.

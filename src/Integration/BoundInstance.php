@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Integration;
 use SchoolOs\ModuleApi\InvalidInput;
 
 /**
- * The function instance an in-process adapter was built for (D-24): when a module asks for the adapter of an instance
+ * The function instance an in-process adapter was built for: when a module asks for the adapter of an instance
  * ({@see Adapters::adapter()}), the host builds the provider's class in its own module's container with this bound, so
  * an adapter that takes it in its constructor serves the instance it was called for and sends its calls under it
  * ({@see OutboundHttp::send()} with `$instance`). One installed adapter may so serve several instances of a function,

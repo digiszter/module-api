@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\ExternalDirectory;
 
 /**
- * The port of the core function `core.directory` (D-24, #1942): the institution's outside directory of accounts and
+ * The port of the core function `core.directory`: the institution's outside directory of accounts and
  * groups (its lifecycle: read, create, suspend and reactivate, the password, delete; groups and their members),
- * vendor-neutral. The login's identity is not its business (OIDC, docs/sos/IDENTITY.md), nor the local permissions
- * (D-26): who gets an account, what address, what a group membership means are the host's institutional policy; the
+ * vendor-neutral. The login's identity is not its business (OIDC), nor the local
+ * permissions: who gets an account, what address, what a group membership means are the host's institutional policy; the
  * provider only does what it is asked. In-process only: a module's adapter (`Registrar::integrationAdapter()` with this
  * function's id and version), bound by the installation per scope (`adapters.core.directory.<read|write|credentials>`,
- * each with its own credential). The rules: docs/sos/DIRECTORY.md.
+ * each with its own credential).
  *
  * The provider's duties:
  * - an account is identified by its id ({@see DirectoryAccount::$id}): stable, never reused for another account. A

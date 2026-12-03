@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Auth;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * A functional position the module's work expects (D-26): e.g. the treasurer of a foundation. While the module is on,
+ * A functional position the module's work expects: e.g. the treasurer of a foundation. While the module is on,
  * the installation's rights admin may create positions of this type in the organisation (with the default name, at most
  * `$maxHolders` holders at a time, null: any number; `$unit`: it belongs to an organisational unit). The type itself gives
  * no right: only the roles the admin gives the position do (a bundle may suggest itself for it, {@see PermissionBundle}).

@@ -6,7 +6,7 @@ namespace SchoolOs\ModuleApi\Integration;
 
 /**
  * A function instance's adapter as the host sees it now: `$reason` is '' when it is usable, else one of
- * {@see AdapterUnavailable}'s reasons. A switched-off or unbound one is `disabled` (no fault, D-23); the others are faults
+ * {@see AdapterUnavailable}'s reasons. A switched-off or unbound one is `disabled` (no fault); the others are faults
  * of the installation (`unhealthy`).
  */
 final readonly class AdapterStatus
@@ -24,7 +24,7 @@ final readonly class AdapterStatus
         return $this->reason === '';
     }
 
-    /** The health state of D-23: `healthy`, `disabled` (switched off or not bound) or `unhealthy`. */
+    /** The health state: `healthy`, `disabled` (switched off or not bound) or `unhealthy`. */
     public function health(): string
     {
         return match ($this->reason) {

@@ -6,7 +6,7 @@ namespace SchoolOs\ModuleApi\Tests;
 
 /**
  * The public surface of the API as text, one line per class, constant, property and method, sorted: `api.txt` records
- * it, and a change to it is a version decision (CHANGELOG.md). Plain reflection, no tool of the host.
+ * it, and a change to it needs a new version (CHANGELOG.md). Plain reflection, no tool of the host.
  */
 final class ApiSnapshot
 {

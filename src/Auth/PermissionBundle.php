@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Auth;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * A permission bundle the module proposes (D-26): a named set of its own rights for one kind of work, versioned. It is
+ * A permission bundle the module proposes: a named set of its own rights for one kind of work, versioned. It is
  * an offer, never a grant: the installation's rights admin sees it with its effect (who gains and loses what) and takes
  * it over as a role, or updates the role to a newer version, by approving it. Until then, and while the module is
  * switched off or removed, the bundle gives nobody anything. The module has no way to give a right itself.

@@ -17,6 +17,6 @@ interface StudentNotifier
     /** Sends the letter to the student on the channel (the module's own, or {@see GENERAL}); true if anything went out. */
     public function deliver(string $studentId, string $channel, StudentLetter $letter): bool;
 
-    /** The student portal's address of a path (`/szin` → `https://…/szin`), for a link in a letter. */
+    /** The student portal's address of a path (`/notes` → `https://…/notes`), for a link in a letter. */
     public function portalUrl(string $path): string;
 }

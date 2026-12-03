@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Integration;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * An in-process adapter (D-24): a provider that serves a function ({@see IntegrationFunction}) by implementing its port,
+ * An in-process adapter: a provider that serves a function ({@see IntegrationFunction}) by implementing its port,
  * in a trusted package the installation chose to install (not a sandbox; it gets no other right than its module's).
  *
  * `$provider`: `<owner>.<name>`, the owner being the code of the module that registers it; the installation binds a

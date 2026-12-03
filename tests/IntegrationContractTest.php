@@ -21,7 +21,7 @@ use SchoolOs\ModuleApi\Tests\Fixture\SampleFeed;
 use SchoolOs\ModuleApi\Tests\Fixture\SampleFeedAdapter;
 use SchoolOs\ModuleApi\Tests\Fixture\SampleJob;
 
-/** The integration contract's value objects and rules (D-24), without a host. */
+/** The integration contract's value objects and rules, without a host. */
 final class IntegrationContractTest extends TestCase
 {
     public function testAFunctionAndItsAdapter(): void

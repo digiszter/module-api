@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Integration;
 use SchoolOs\ModuleApi\InvalidInput;
 
 /**
- * An outside system's stable id of a record, in the namespace of its source (D-24): `$source` is the function instance
+ * An outside system's stable id of a record, in the namespace of its source: `$source` is the function instance
  * it came through (the installation's explicit assignment), `$value` the outside system's own id. Two sources never
  * collide; a record seen again by the same key is the same record (a function's handler is idempotent by {@see key()}).
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Integration;
 
 /**
- * Whether an adapter fits a function (D-24), the same rules for the host and a module's own tests: the same function,
+ * Whether an adapter fits a function, the same rules for the host and a module's own tests: the same function,
  * the same major version and no newer minor than the host's function, only the function's capabilities, its port
  * implemented. Every problem is one line; none: it fits.
  */

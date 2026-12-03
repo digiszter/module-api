@@ -15,7 +15,7 @@ interface BookingParticipantSource
     /** The kind's short, fixed name (stored), e.g. `tevekenyseg`. */
     public function kind(): string;
 
-    /** The kind's label in the picker, e.g. „Szeretetszolgálat”. */
+    /** The kind's label in the picker, e.g. „Volunteering”. */
     public function label(): string;
 
     /** @return list<ParticipantChoice> the ones one may choose now, with their headcount */

@@ -10,10 +10,10 @@ use SchoolOs\ModuleApi\InvalidRegistration;
 /**
  * A kiosk of the module: a small public site of its own host name for people without a staff account (an invited
  * speaker, a parent, a visitor), served by the host's common kiosk entry point. The module brings only its routes and its
- * static files; the web server's site of the kiosk names it by {@see $app} (`DIGISZTER_KIOSK`), so a module never puts a
+ * static files; the web server's site of the kiosk names it by {@see $app}, so a module never puts a
  * PHP file into a web root. While the module is switched off the kiosk answers 404.
  *
- * - {@see $app}: its name in the logs and in the web server's settings (`szin-kiosk`).
+ * - {@see $app}: its name in the logs and in the web server's settings (`example-kiosk`).
  * - {@see $routes}: its pages and its JSON API, each a {@see Route} with a PSR-15 handler; a kiosk route needs no login
  *   and names no screen or right (the handler checks its own visitor, {@see CodeLogin}). Its address is the route's path
  *   on the kiosk's host (`/` for its page). Every route under `/api/` is a call of its API: the host records it in the

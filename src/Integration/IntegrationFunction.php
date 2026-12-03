@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Integration;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * A function of the integration contract (D-24): what the installation does with an outside system, independent of
+ * A function of the integration contract: what the installation does with an outside system, independent of
  * its vendor. The function's owner defines its port (an interface of typed methods and value objects, the in-process
  * form) and, for pushed messages, the handler they go to ({@see InboundHandler}, the HTTPS form; the in-process
  * adapters' records go through the same handler, one semantics). Its adapters ({@see IntegrationAdapter}) translate a

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Integration;
 
 /**
- * The adapters of the module's own functions (D-24), as the installation bound them: one provider per function instance,
+ * The adapters of the module's own functions, as the installation bound them: one provider per function instance,
  * named in the installation's settings (`adapters.<function>.<instance>`), never chosen by the code and never a fallback
  * to another one. A missing, switched-off or incompatible adapter, one without a needed capability, or one the restore
  * mode holds is refused ({@see AdapterUnavailable}): only that function stops, nothing else.

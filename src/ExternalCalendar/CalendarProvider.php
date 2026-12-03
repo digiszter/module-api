@@ -7,12 +7,11 @@ namespace SchoolOs\ModuleApi\ExternalCalendar;
 use DateTimeImmutable;
 
 /**
- * The port of the core function `core.calendar` (D-24, #1941): an outside calendar system the school writes its own
+ * The port of the core function `core.calendar`: an outside calendar system the school writes its own
  * events into (a teacher's day, a booking label's calendar, the porter's calendar) and reads back, vendor-neutral. The
- * host owns the business decisions (what a booking is, who may book, what goes where); the provider only stores and
+ * host owns the business rules (what a booking is, who may book, what goes where); the provider only stores and
  * returns events. In-process only: a module's adapter (`Registrar::integrationAdapter()` with this function's id and
- * version), bound per use case by the installation (`adapters.core.calendar.<instance>`). The rules:
- * docs/sos/CALENDAR.md.
+ * version), bound per use case by the installation (`adapters.core.calendar.<instance>`).
  *
  * Managed and foreign events. An event the host wrote carries its owner (the host's use case, e.g. `porta`) and its key
  * (the host's stable id of it), which the provider stores with it and gives back; every other event is foreign. The

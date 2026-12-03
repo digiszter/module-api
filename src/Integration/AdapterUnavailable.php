@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Integration;
 
 /**
- * The function instance has no usable adapter now (fail closed, D-24): `$reason` says why, the message says it in a
+ * The function instance has no usable adapter now (fail closed): `$reason` says why, the message says it in a
  * sentence (no setting's value, no secret). The caller stops that function only.
  */
 final class AdapterUnavailable extends \RuntimeException
@@ -25,7 +25,7 @@ final class AdapterUnavailable extends \RuntimeException
     /** The provider does not offer a capability the call needs. */
     public const MISSING_CAPABILITY = 'missing_capability';
 
-    /** The restore mode holds it until its reopen (#1869). */
+    /** The restore mode holds it until its reopen. */
     public const HELD = 'held';
 
     /** The function is no function of the asking module (nor a core function offered to every module), or the port named is not its port. */

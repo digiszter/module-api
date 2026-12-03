@@ -46,7 +46,7 @@ final readonly class WifiReport
         $this->networks = array_values($list);
     }
 
-    /** @return array<string,mixed> the message's `data` (the 1.0 schema, docs/sos/wifi-control/report-1.0.json) */
+    /** @return array<string,mixed> the message's `data` (the integration contract's `wifi-control/report-1.0.json`) */
     public function data(): array
     {
         return ['complete' => $this->complete, 'networks' => array_map(static fn (WifiNetwork $n): array => $n->data(), $this->networks)];

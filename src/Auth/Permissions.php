@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Auth;
 
 /**
- * The installation's effective rights, read-only (port, D-26): the host's one rule (an account's own rights, its roles'
+ * The installation's effective rights, read-only (port): the host's one rule (an account's own rights, its roles'
  * and the roles of the positions it holds now, a substitute only the rights its substitution lists), the same one the
  * logged-in user's {@see Actor::can()} follows, for any account and in a scope. The scope is the institution (null) or
  * an organisational unit's id: a unit's right is neither the institution's nor another unit's, and a unit above gives

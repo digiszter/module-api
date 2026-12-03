@@ -7,7 +7,7 @@ namespace SchoolOs\ModuleApi\Auth;
 use SchoolOs\ModuleApi\InvalidRegistration;
 
 /**
- * What the module declares about one of its own rights (D-26): a screen's `<key>_o`/`<key>_i` or an action right of its
+ * What the module declares about one of its own rights: a screen's `<key>_o`/`<key>_i` or an action right of its
  * main modules, which give the right its key and label. `$sensitive`: the right signs, pays or otherwise acts for the
  * institution: it never passes to a substitute of a position (the host refuses it in a substitution), and the host marks
  * it in an offer. `$unit`: the module asks the right in an organisational unit ({@see Permissions} with a unit), so the

@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use SchoolOs\ModuleApi\InvalidInput;
 
 /**
- * A local override of a network, set where the network is managed (the school's own decision, D-10): temporary until a
+ * A local override of a network, set where the network is managed (the school's own choice): temporary until a
  * time, or durable until it is lifted there. It takes precedence: the host leaves the network out of the desired state
  * while it holds, and takes it back into the plan when it ends (a temporary one at `until`, a durable one when a report
  * no longer carries it). It is kept apart from the network's observed state: an override is never a fault or a drift.

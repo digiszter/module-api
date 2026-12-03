@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOs\ModuleApi\Auth;
 
 /**
- * The rights a module declares and proposes (D-26), an optional extension of {@see \SchoolOs\ModuleApi\Registrar}: a
+ * The rights a module declares and proposes, an optional extension of {@see \SchoolOs\ModuleApi\Registrar}: a
  * host of this API version gives a registrar implementing both, an older registrar implementation stays valid without
  * it. A module asks for it in its `register()`:
  *
