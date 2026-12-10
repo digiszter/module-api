@@ -4,6 +4,12 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.4.3 (2026-12-10)
+<!-- release-inputs: sha256:64f857b0cf5391b69e41b649d4616510a867a9fe0a3b6b4d837e5dab92c8a2d1 -->
+
+- docs(packages): point to the public text of the School OS development licence
+- fix(packages): link the development licence's real public place instead of a placeholder
+
 ## 2.4.2 (2026-12-10)
 <!-- release-inputs: sha256:56efb0b10ee5bcd7dfb18fb90203b7611528fb5295b89363562816079c24bead -->
 
