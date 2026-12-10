@@ -4,6 +4,11 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.4.2 (2026-12-10)
+<!-- release-inputs: sha256:56efb0b10ee5bcd7dfb18fb90203b7611528fb5295b89363562816079c24bead -->
+
+- docs(packages): license the module API, test kit and integration contract under Apache-2.0
+
 ## 2.4.1 (2026-12-03)
 <!-- release-inputs: sha256:c0f345d7aee57b9b0d74546bf99685ef0665894cf99dd6227a44c770254ea095 -->
 

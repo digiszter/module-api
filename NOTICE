@@ -1,10 +1,2 @@
-school-os/module-api: the public module API of School OS
-
-Source. This package is developed in the School OS repository. Its release repository is a one-way, automatic
-export with one snapshot per released version, traceable to its source. Nothing is developed in the release repository
-and nothing is merged back from it; a change goes into the School OS repository and reaches the package with its next
-released version.
-
-Licence. "Public API" means the stable surface a module is built on (api.txt, versioned with SemVer), not a public
-licence: the licence is the one in composer.json (proprietary). Using, copying or distributing the package needs that
-licence or the School OS project's permission.
+school-os/module-api
+Copyright 2026 Frank Tamás

@@ -2,7 +2,7 @@
     "name": "school-os/module-api",
     "description": "The public module API of School OS: the interfaces, value objects and ports a module is built on.",
     "type": "library",
-    "license": "proprietary",
+    "license": "Apache-2.0",
     "keywords": ["school-os", "module", "api"],
     "require": {
         "php": ">=8.3",
