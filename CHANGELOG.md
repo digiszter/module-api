@@ -4,6 +4,11 @@ Every change of the public surface (`api.txt`) has an entry here, under the vers
 [SemVer](https://semver.org/): a change that can break a module (a removed or changed signature, a new method of an
 interface a module implements, a stricter rule) is a new major version; an addition is a minor one.
 
+## 2.4.4 (2026-12-21)
+<!-- release-inputs: sha256:4d43610c5df7c2398bf4ed652e4b32b64c5ab881afdf3a81d7a7d837071e5fb2 -->
+
+- docs(license): replace the product licences with one School OS licence
+
 ## 2.4.3 (2026-12-10)
 <!-- release-inputs: sha256:64f857b0cf5391b69e41b649d4616510a867a9fe0a3b6b4d837e5dab92c8a2d1 -->
 
@@ -35,7 +40,7 @@ interface a module implements, a stricter rule) is a new major version; an addit
 
 ## 2.3.0 (2026-12-02)
 
-- `core.calendar` 1.1 (#1948): the optional capability `bound` (`ExternalCalendar\CalendarProvider::BOUND`) and its
+- `core.calendar` 1.1: the optional capability `bound` (`ExternalCalendar\CalendarProvider::BOUND`) and its
   interface `ExternalCalendar\BoundEvents`, which a provider declaring it implements beside `CalendarProvider`: the events
   the host bound to its own records itself (an event made in the calendar and taken over by an import), read, written,
   deleted by the id the host names (`bound()`, `writeBound()`, `deleteBound()`), and a series' occurrences, the cancelled
@@ -45,7 +50,7 @@ interface a module implements, a stricter rule) is a new major version; an addit
 
 ## 2.2.0 (2026-12-02)
 
-- The port of the core function `core.directory` 1.0 (#1942), vendor-neutral, in-process only:
+- The port of the core function `core.directory` 1.0, vendor-neutral, in-process only:
   `ExternalDirectory\DirectoryProvider` (its id, version and the optional `search`, `accounts`, `credentials`, `delete`,
   `groups` and `group_write` capabilities; an account by its address or its stable id, a search, a create that never
   takes over, suspend and reactivate, a password, a delete, a group and its direct members, a group's create and change,
@@ -55,7 +60,7 @@ interface a module implements, a stricter rule) is a new major version; an addit
   group or an outside address), `ExternalDirectory\DirectoryAddress` (the address rule) and
   `ExternalDirectory\DirectoryRefusal` (exists, gone, forbidden, protected, unsupported). The test kit's
   `FakeDirectoryProvider` and `DirectoryConformance` from `school-os/module-testkit` 2.2.0.
-- The port of the core function `core.website_feed` 1.0 (#1943), vendor-neutral, in-process only, read-only:
+- The port of the core function `core.website_feed` 1.0, vendor-neutral, in-process only, read-only:
   `Website\WebsiteFeedSource` (the posters the website publishes, and a poster's image) with its value objects
   `Website\Poster` (a stable key, a title, the image's reference, a fingerprint that changes with the image, the first
   and the last day), `Website\PosterList` (at most 500 posters, unique keys; `complete` false when the adapter left out
@@ -64,17 +69,17 @@ interface a module implements, a stricter rule) is a new major version; an addit
   `school-os/module-testkit` 2.2.0.
 - `Integration\Adapters`: a module may also ask for a core function the core offers to every module (one of public,
   read-only data, such as `core.website_feed`); the core's other functions stay `foreign` to a module.
-- `Integration\BoundInstance` (#1948): the function instance an in-process adapter is built for. The host builds the
+- `Integration\BoundInstance`: the function instance an in-process adapter is built for. The host builds the
   adapter for each `Adapters::adapter()` call in its module's container with the called instance bound, so an adapter
   taking it in its constructor serves that instance and sends under it (`OutboundHttp::send()`): one installed adapter
   serves several instances, each with its own binding, without a setting naming the instance. An adapter that does not
   take it is unchanged.
-- `Integration\OutboundHttp` documents the host's header placeholders (#1948): `{credential}`, and with a binding's
+- `Integration\OutboundHttp` documents the host's header placeholders: `{credential}`, and with a binding's
   `auth` block the token exchange's `{token}` and `{token:<account>}`. The host's behaviour is unchanged.
 
 ## 2.1.0 (2026-12-01)
 
-- `Job\JobPolicy` and `Job::$policy` (D-23, #1872): how the host supervises a scheduled job — its importance
+- `Job\JobPolicy` and `Job::$policy`: how the host supervises a scheduled job — its importance
   (`normal`, `critical`), its maximum runtime and late tolerance in seconds, and its retry rule when the database
   connection breaks under a run (`rerun` once, or `none`: never run again blindly). Optional (null: the defaults, normal,
   900 s, 300 s, rerun, which fit a repeatable job), so an existing `Job` is unchanged. The host judges each job by it (overrunning,
@@ -83,7 +88,7 @@ interface a module implements, a stricter rule) is a new major version; an addit
   host's colour theme for kiosks, the light or dark one by the device's setting, without a flash of the light one; its
   stylesheet uses the theme's colour roles. The host implements them; a module only calls them. The test kit's
   `TestView` has them from `school-os/module-testkit` 2.1.0, so a module's tests need that version with this one.
-- The integration contract (D-24, `Integration\`): a module registers the functions it owns
+- The integration contract (`Integration\`): a module registers the functions it owns
   (`Registrar::integrationFunction()`, `Integration\IntegrationFunction`: a namespaced id, a `MAJOR.MINOR` contract version,
   a port interface, capabilities and the handler of pushed messages, `Integration\InboundHandler`) and in-process adapters
   of any function (`Registrar::integrationAdapter()`, `Integration\IntegrationAdapter`: a namespaced provider id, the
@@ -95,29 +100,29 @@ interface a module implements, a stricter rule) is a new major version; an addit
   `Integration\Outcome` (accepted, duplicate, transient, permanent, uncertain), `Integration\RetryPolicy`,
   `Integration\Freshness`. The host implements the ports and `Registrar`'s two new methods; the test kit's
   `RecordingRegistrar` records them from `school-os/module-testkit` 2.1.0.
-- The port of the core function `core.printers` 1.0 (#1939), so a module package's in-process adapter can
+- The port of the core function `core.printers` 1.0, so a module package's in-process adapter can
   implement it with the API only: `Printing\PrintersSource` (its id, version and the `copy`/`scan` capabilities; a
   source's current snapshots) and its value objects `Printing\PrintCounterSnapshot` (one reading of one device: full or
   partial, the school day optional) and `Printing\PrintCounterReading` (an account's cumulative counters; a value the
   source does not report is null, never 0). `data()` gives the message's `data` of the HTTPS form
-  (docs/sos/print-counters/schema-1.0.json). The host's evening job takes the bound adapter's snapshots.
-- The port of the core function `core.entry_system` 1.0 (#1938), so a module package's in-process adapter of a door
+  (docs/integration/print-counters/schema-1.0.json). The host's evening job takes the bound adapter's snapshots.
+- The port of the core function `core.entry_system` 1.0, so a module package's in-process adapter of a door
   access system can implement it with the API only: `AccessControl\EntrySystemSource` (its id, version and the `people`
   capability; the events after the host's cursor, and the person directory) and its value objects
   `AccessControl\EntryEvent` (one pass: the source's stable event, person and door ids, the time with its offset, the
   normalised entry point and direction), `AccessControl\EntryEventBatch` (a batch and the cursor after it),
   `AccessControl\EntryPeople` (a full or partial person list) and `AccessControl\EntryPerson` (id, name, group, cards;
-  no birth date). `data()` gives the message's `data` of the HTTPS form (docs/sos/entry-events/schema-1.0.json). The
+  no birth date). `data()` gives the message's `data` of the HTTPS form (docs/integration/entry-events/schema-1.0.json). The
   host's job takes the bound adapter's events every two minutes.
-- The port of the core function `core.wifi` 1.0 (#1940), vendor-neutral: `Wifi\WifiControl` (its id, version and the
+- The port of the core function `core.wifi` 1.0, vendor-neutral: `Wifi\WifiControl` (its id, version and the
   optional `schedule`, `on_air` and `passwords` capabilities; a source's `report()`, `apply()` of the desired state and a
   network's `password()`, in-process only) with its value objects `Wifi\WifiReport` (a source's networks at one moment,
   complete or partial), `Wifi\WifiNetwork` (a stable id, the network name, the role `room`/`guest`/`other`, a room
   network's room number, the observed state where null is unknown, the applied generation, a local override),
   `Wifi\WifiOverride` (temporary or durable), `Wifi\WifiDesiredState` (one document with a generation and a validity, not
   a command queue), `Wifi\WifiDesiredNetwork` and `Wifi\WeekWindows` (the weekly on-windows in minutes). `data()` gives
-  the HTTPS form's report and desired-state documents (docs/sos/wifi-control/).
-- The port of the core function `core.calendar` 1.0 (#1941), vendor-neutral, in-process only:
+  the HTTPS form's report and desired-state documents (docs/integration/wifi-control/).
+- The port of the core function `core.calendar` 1.0, vendor-neutral, in-process only:
   `ExternalCalendar\CalendarProvider` (its id, version and the optional `personal`, `attendees`, `notify`, `versions`,
   `changes` and `series` capabilities; the owner's managed events, every event of a period, `find()`, an idempotent
   `create()` per key, a field-scoped `update()`, `delete()`, the changes after a cursor and a series' rule) with its
@@ -128,7 +133,7 @@ interface a module implements, a stricter rule) is a new major version; an addit
   calendar), `ExternalCalendar\CalendarChanges` and `ExternalCalendar\CalendarRefusal` (conflict, gone, forbidden,
   cursor expired, unsupported). The test kit's `FakeCalendarProvider` and `CalendarConformance` from
   `school-os/module-testkit` 2.1.0. Not the module calendar of a teacher's day (`Calendar\`): another thing.
-- The permission contract (D-26, #1905): a module proposes, it never grants. `Auth\PermissionRegistrar::permissionBundle()` with
+- The permission contract: a module proposes, it never grants. `Auth\PermissionRegistrar::permissionBundle()` with
   `Auth\PermissionBundle` (a namespaced id `<module>.<name>`, a whole-number version, a name, the module's own rights,
   the position types it is meant for, whether it is for a unit's position): an offer the installation's rights admin
   approves as a role, with its effect shown; an update of the bundle is offered with its difference.
@@ -161,7 +166,7 @@ package does not install on a 2.x host.
   `View\View` (in templates); and the PSR interfaces `Psr\Log\LoggerInterface` (the module's own log channel; the 1.x
   `Log::module()` call is gone), `Psr\Clock\ClockInterface`, `Psr\Http\Message\ResponseFactoryInterface` and
   `Psr\Http\Message\StreamFactoryInterface`.
-- For a module with its own staff screens (the Alapítvány's conversion, T-031 2/8): `Auth\Role` with `Auth\RoleRule`
+- For a module with its own staff screens (the Alapítvány's conversion): `Auth\Role` with `Auth\RoleRule`
   (a menu screen given by a rule, `Menu\Screen::$role`), `Http\Route::action()` (one handler serving several routes,
   the request attribute `Route::ACTION`), `Http\Responses` (htmx fragments, toasts, events, the confirmation dialog
   `Http\Confirmation`, JSON, a spreadsheet download, the refusals), `Http\EarlyResponse` and `InvalidInput` (an answer
@@ -177,7 +182,7 @@ package does not install on a 2.x host.
 - `Notification\DirectMailer` with `Notification\DirectMail` (`Registrar::directMail()`): a letter to an address without a
   user account (a parent, an applicant, an outside guest), from a template, queued in the caller's transaction, following
   the module's live mail switch; `Http\RequestInput`: the request's form fields or query string, read typed.
-- For a module that existed before the API (the Szent Imre-nap's conversion, T-031 3/8):
+- For a module that existed before the API:
   - `Manifest::$code`: the key the host stores the module's data under (settings, notification code and mail switch,
     direct mail kinds, booking source); the name by default, a converted module keeps its old code.
   - Order in the host's lists: `before` on `Job\Job`, `Notification\Notification`, `Notification\DirectMail`,
@@ -223,7 +228,7 @@ package does not install on a 2.x host.
   - `Notification\StaffNotifier::toTestAddress()`: a sample of a notification to the module's test address.
   - A `Calendar\CalendarEntry` key may contain hyphens (a moved module keeps its synced events' ids).
   - `School\Institution::appUrl()`: the address of another app of the installation (the student portal, a kiosk).
-- Declarative kiosks, the module's own icons and its student portal modules (T-031 4/8):
+- Declarative kiosks, the module's own icons and its student portal modules:
   - `Kiosk\Kiosk` (`Registrar::kiosk()`): a public site of the module's own host name, served by the host's common
     kiosk entry point (the web server names it, no PHP of the module in a web root). It gathers what were separate
     lists: its routes (PSR-15 handlers, `/api/…` calls counted in the portal usage statistics), its host name key,
@@ -237,7 +242,7 @@ package does not install on a 2.x host.
   - `School\Institution::logoUrl()` and `tabIconUrl()`: the school's logo and tab icon for a kiosk page.
   - `Menu\MainModule::ICON` and `Menu\Screen::ICON`: an icon is a Bootstrap Icons name (`bi-…`) or the module's own
     (`<module>-<file>`, the SVG file `icons/<file>.svg` of its static files, built into its sprite by the host).
-- For a module that shows things on the school's screens (the InfoTV's conversion, T-031 5/8):
+- For a module that shows things on the school's screens (the InfoTV's conversion):
   - `Overview\LiveSlides`: the switched-on modules' live slide sources, by their keys, for the module that shows them.
   - `School\SchoolNetwork`: whether a request comes from inside the school's network (a kiosk page for the school's
     own screens).
@@ -246,8 +251,7 @@ package does not install on a 2.x host.
     its own key; the host reads it from there while the module's key is missing.
   - `Kiosk\Kiosk::$usage` may be empty: an unattended display nobody operates, not in the usage statistics (no API,
     no code login).
-- For the modules of the parents and of the room booking (the Könyvfelajánlás's and the Szeretetszolgálat's conversion,
-  T-031 6/8):
+- For the modules of the parents and of the room booking (the Könyvfelajánlás's and the Szeretetszolgálat's conversion):
   - `Directory\ParentDirectory` with `Directory\Guardian`: the school's parent registry, read-only (a parent by id or
     by the e-mail address of a child's parent in some grades, the parents of students, the children of parents).
   - `Registrar::parentReference()` and `parentDeleteBlocker()` (`Data\ParentDeleteBlocker`): a manifest column that
@@ -272,7 +276,7 @@ package does not install on a 2.x host.
   - `Calendar\SchoolCalendar` with `Calendar\Schedule` and `Calendar\Recurrence`: the school days and a recurring item's
     occurrences by the school's rules (A/B weeks, the n-th weekday of the month, the room booking's series rules).
   - `Data\Seats`: the free seats of an item in a manifest table, taken and given back atomically, and the student's
-    sign-up lock (the Szent Imre-nap uses it too).
+    sign-up lock.
   - `Directory\NameMatcher`: a typed person name matched to people by the installation's name key;
     `Directory\Student::$email` and `Directory\Teacher::$email`.
   - `Auth\AccessSource` with `Auth\AccessEntry` (`Registrar::accessSource()`): the roles the module's data gives staff
@@ -288,7 +292,7 @@ package does not install on a 2.x host.
   - `Notification\StudentLetter::$alwaysMail`: a circular letter goes by e-mail even to a student who asked for push.
   - `Portal\PersonalDayItemSource`: a source of the student's own plans, shown on a day the students are not in too;
     `Portal\VisitorSession::query()`: a query parameter of the portal page's request (its filters).
-- For the office's exam and open day modules (the Központi írásbeli's and the Nyitott iskola's conversion, T-031 7/8):
+- For the office's exam and open day modules (the Központi írásbeli's and the Nyitott iskola's conversion):
   - `Kiosk\KioskSession`: a kiosk visitor's session (the module's values, the form token, a new session id, the
     visitor's address) for a kiosk of server-rendered pages and posted forms; `Kiosk\LoginBrake`: the brakes of a
     kiosk's own login (an id and a birth date) per network address and per subject; `Kiosk\KioskActivity`: the usage
@@ -304,7 +308,7 @@ package does not install on a 2.x host.
   - `Settings\SettingsPage`: its screen may be one placed in a main module of the host.
   - `Data\StudentData::$seats` (`Data\StudentSeats`): a student's deleted rows give back the seats they held.
   - `Settings\Field::follows()`: the second field of a from–to pair moves with the first.
-- The close of the conversions (T-031 8/8):
+- The close of the conversions:
   - `Portal\ParentPortalModule` with `Portal\ParentPortalHandler`, `Portal\ParentVisitor` and `Portal\Child`
     (`Registrar::parentPortalModule()`): the module's tile and page on the parent portal, its actions posted there. A
     new method of `Registrar`, which only the host implements.
